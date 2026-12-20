@@ -31,3 +31,9 @@ Exportar Imagen PNG,export,must,yes,yes,lienzo 2x
 Exportar archivo propio,export,must,yes,partial,.uniso JSON sin importacion aun
 Toggles fondo tinta cinta enlaces,export,must,yes,yes,
 Menu premium nota,menu,must,yes,yes,renombrar copiar mover ventana exportar bloquear restaurar plantilla borrar
+Biblioteca cuadernos carpetas papelera,biblioteca,must,yes,yes,portadas favoritos multiseleccion
+Editor plumas borradores seleccion,editor,must,yes,yes,presion lazo formas reconocimiento
+Paginas y plantillas papel,editor,must,yes,yes,miniaturas drag Cornell milimetrado
+Estudio y planificadores,estudio,should,yes,yes,flashcards 10 planificadores
+PDF importar anotar,editor,should,yes,partial,visor nativo capa anotaciones no fusionado
+IA resumen preguntas OCR,ia,could,yes,partial,local/Pollinations/Tesseract con consentimiento

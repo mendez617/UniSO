@@ -13,7 +13,7 @@ function exportData(){
 }
 function importData(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
-  if(f.size>UniPure.LIMITS.bytes){v25Toast('El archivo supera el tamaño máximo de 2 MB; no se importó nada.');return}
+  if(f.size>UniPure.LIMITS.bytes){v25Toast('El archivo supera el tamaño máximo de 16 MB; no se importó nada.');return}
   f.text().then(async t=>{
     let parsed;
     try{parsed=JSON.parse(t)}catch(e){v25Toast('El archivo no es JSON válido; tus datos no se modificaron.');return}
@@ -116,7 +116,7 @@ async function syncPermission(request){
 }
 async function readSyncFile(){
   const f=await linkedHandle.getFile();
-  if(f.size>UniPure.LIMITS.bytes)throw new Error('El archivo supera el tamaño máximo de 2 MB.');
+  if(f.size>UniPure.LIMITS.bytes)throw new Error('El archivo supera el tamaño máximo de 16 MB.');
   const text=await f.text();
   if(!text.trim())return{empty:true,file:f};
   let parsed;try{parsed=JSON.parse(text)}catch(e){throw new Error('El archivo no es JSON válido.')}
@@ -279,7 +279,7 @@ async function importSyncParsed(parsed,byteLength){
 }
 function importSyncFile(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
-  if(f.size>UniPure.LIMITS.bytes){v25Toast('El archivo supera el tamaño máximo de 2 MB; no se importó nada.');return}
+  if(f.size>UniPure.LIMITS.bytes){v25Toast('El archivo supera el tamaño máximo de 16 MB; no se importó nada.');return}
   f.text().then(async t=>{
     let parsed;try{parsed=JSON.parse(t)}catch(e){v25Toast('El archivo no es JSON válido; tus datos no se modificaron.');return}
     await importSyncParsed(parsed,f.size);

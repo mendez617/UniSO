@@ -23,3 +23,14 @@ plantilla, borrar con confirmación: yes.
 Límites: PDF limpio vía ventana de imprimir (Guardar como PDF); PDF de
 imagen/PNG por lienzo (imágenes externas pueden bloquearse); .uniso es
 exportación, sin importación todavía; bloqueo local sin contraseña.
+
+## Módulo Apuntes Pro 2026-12-20
+Biblioteca (carpetas/subcarpetas/cuadernos/documentos/portadas/favoritos/
+papelera/multiselección/importar/exportar/compartir), editor (9 plumas con
+propiedades, borradores precisión/trazo/objeto/área, selección rectángulo/
+lazo, formas + reconocimiento, regla/transportador/compás, plantillas de
+papel, páginas con miniaturas), estudio/planificadores/PDF anotable/IA
+local o Pollinations con consentimiento, OCR Tesseract con consentimiento.
+Límites: PDF anotado no fusionado (impresión con capa), anotaciones sobre
+visor nativo, manuscrito/fórmulas sin reconocimiento (dicho en UI), sync
+entre dispositivos = mecanismo existente de archivo, sin backend nuevo.

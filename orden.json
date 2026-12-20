@@ -5,7 +5,10 @@
     "03-encabezado-y-calendario-pastel.css",
     "04-temas-inicio-y-materia.css",
     "05-fases-1-y-2-movil.css",
-    "06-materia-y-sincronizacion.css"
+    "06-materia-y-sincronizacion.css",
+    "07-apuntes-biblioteca.css",
+    "08-apuntes-editor.css",
+    "09-apuntes-estudio.css"
   ],
   "js": [
     "01-logica-pura-y-datos.js",
@@ -19,7 +22,10 @@
     "09-inicio-calendario-y-materias-v19.js",
     "10-fase-1-pendientes-y-captura.js",
     "11-idiomas.js",
-    "11-fase-2-movil-y-arranque.js"
+    "11-fase-2-movil-y-arranque.js",
+    "12-apuntes-biblioteca.js",
+    "13-apuntes-editor.js",
+    "14-apuntes-estudio-pdf.js"
   ],
   "sha256_v26": "2148728bb4ec444a0747d51eb0acb071a5a12fb827f0a733e2128a48c9757bd0",
   "bytes_v26": 433103

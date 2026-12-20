@@ -449,14 +449,14 @@ const UniPure=(()=>{
     return out.sort((a,b)=>b.priority-a.priority)
       .filter(s=>{const k=s.kind+'|'+s.title;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
   }
-  const LIMITS={bytes:2*1024*1024,semesters:20,subjects:300,tasks:2000,exams:1000,notes:1000,classes:1000,grades:2000,resources:1000,events:1000,inbox:1000,syllabusUnits:1000,topics:3000,flashcards:5000,questions:5000,mockExams:1000,projects:1000,concepts:3000};
+  const LIMITS={bytes:16*1024*1024,semesters:20,subjects:300,tasks:2000,exams:1000,notes:1000,classes:1000,grades:2000,resources:1000,events:1000,inbox:1000,syllabusUnits:1000,topics:3000,flashcards:5000,questions:5000,mockExams:1000,projects:1000,concepts:3000};
   const isStr=(v,max)=>typeof v==='string'&&v.length<=max;
   /* Validación estricta de importación: esquema, tipos, longitudes, duplicados y relaciones.
      Devuelve {ok,errors[]} sin mutar la entrada. */
   function validateImportData(d,byteLength){
     const errors=[];
     const bad=m=>{if(errors.length<12)errors.push(m)};
-    if(byteLength!=null&&byteLength>LIMITS.bytes)bad('El archivo supera el tamaño máximo de 2 MB.');
+    if(byteLength!=null&&byteLength>LIMITS.bytes)bad('El archivo supera el tamaño máximo de 16 MB.');
     if(!d||typeof d!=='object'||Array.isArray(d))return{ok:false,errors:['El archivo no contiene un objeto de datos válido.']};
     if(d.schemaVersion!=null&&(!Number.isInteger(d.schemaVersion)||d.schemaVersion<1||d.schemaVersion>6))
       bad('Esquema no compatible: '+String(d.schemaVersion).slice(0,20)+' (esta app usa el esquema 6).');
@@ -546,7 +546,7 @@ const UniPure=(()=>{
     const resourceIds=new Set((d.resources||[]).map(r=>r&&r.id));
     for(const n of d.notes){
       if(n.tags!=null&&(!Array.isArray(n.tags)||n.tags.length>12||n.tags.some(t=>!isStr(String(t),40))))bad('Hay un apunte con etiquetas inválidas.');
-      if(n.folder!=null&&!isStr(String(n.folder),80))bad('Hay un apunte con carpeta inválida.');
+      if(n.folder!=null&&!isStr(String(n.folder),200))bad('Hay un apunte con carpeta inválida.');
       if(n.history!=null&&(!Array.isArray(n.history)||n.history.length>10
         ||n.history.some(h=>!h||typeof h!=='object'||!isStr(String(h.name||''),200)
           ||(h.body!=null&&!isStr(h.body,200000))||(h.blocks!=null&&!Array.isArray(h.blocks)))))bad('Hay un apunte con historial inválido.');
@@ -742,31 +742,90 @@ function validateImport(d,strict,byteLength){
       if(x)seen.add(x.id);});});
   d.mockExams.forEach(m=>{if(m&&!Array.isArray(m.errors))m.errors=[]});
   [...d.tasks,...d.exams].forEach(x=>{if(!Array.isArray(x.checklist))x.checklist=[]});
-  d.notes.forEach(n=>{n.pinned=!!n.pinned;n.locked=!!n.locked;if(!Array.isArray(n.blocks))n.blocks=[];
+  /* Apuntes Pro (biblioteca/editor/estudio): campos opcionales schema 6,
+     saneados a valores seguros; lo desconocido se descarta. */
+  const clampN=(v,a,b)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
+  const hexC=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:(d||'#111111');
+  const cleanStroke=s=>({c:hexC(s.c),w:clampN(s.w,1,40),hl:!!s.hl,
+    tool:['pen','ball','fountain','inkpen','pencil','graphite','colorpencil','marker','highlighter','brush'].includes(s.tool)?s.tool:'pen',
+    op:clampN(s.op==null?1:s.op,.05,1),style:s.style==='dashed'?'dashed':'solid',
+    pts:s.pts.slice(0,2000).filter(pt=>Array.isArray(pt)&&pt.length>=2)
+      .map(pt=>[clampN(pt[0],0,1),clampN(pt[1],0,20000),clampN(pt[2]==null?.5:pt[2],0,1)])});
+  const cleanBlocks=blocks=>(Array.isArray(blocks)?blocks:[])
+    .filter(b=>b&&['h2','text','code','callout','reveal','image'].includes(b.type)
+      &&(b.type!=='image'||(typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))))
+    .slice(0,600).map(b=>{
+      const out={type:b.type,text:String(b.text||'').slice(0,50000)};
+      if(b.type==='image')out.src=b.src;
+      if(b.layout&&typeof b.layout==='object')out.layout={x:clampN(b.layout.x,0,.97),y:clampN(b.layout.y,0,20000),
+        w:clampN(b.layout.w,.04,1),rot:clampN(b.layout.rot||0,-360,360),op:clampN(b.layout.op==null?1:b.layout.op,.1,1),
+        group:UniPure.ID_RE.test(String(b.layout.group||''))?b.layout.group:'',
+        crop:b.layout.crop&&typeof b.layout.crop==='object'?{t:clampN(b.layout.crop.t,0,90),r:clampN(b.layout.crop.r,0,90),
+          b:clampN(b.layout.crop.b,0,90),l:clampN(b.layout.crop.l,0,90)}:null};
+      const o=b.obj;
+      if(o&&typeof o==='object'){
+        if(o.kind==='sticker')out.obj={kind:'sticker',emoji:String(o.emoji||'⭐').slice(0,8)};
+        else if(o.kind==='shape'&&['rect','square','circle','ellipse','line','arrow','star','check','triangle','polygon'].includes(o.shape))
+          out.obj={kind:'shape',shape:o.shape,color:hexC(o.color),fill:!!o.fill,dashed:!!o.dashed};
+        else if(o.kind==='textbox'||o.kind==='sticky')
+          out.obj={kind:o.kind,text:String(o.text||'').slice(0,4000),color:hexC(o.color,'#fff3a3'),font:clampN(o.font||16,10,48)};
+        else if(o.kind==='link'&&UniPure.safeUrl(o.url))
+          out.obj={kind:'link',url:o.url,text:String(o.text||o.url).slice(0,200)};
+        else if(o.kind==='media'&&(UniPure.safeUrl(o.url)||/^data:(video|audio)\//.test(String(o.url||''))))
+          out.obj={kind:'media',url:String(o.url).slice(0,4000000),media:o.media==='audio'?'audio':'video',text:String(o.text||'').slice(0,200)};
+      }
+      if(b.ink&&typeof b.ink==='object'&&Array.isArray(b.ink.strokes)){
+        const strokes=b.ink.strokes.slice(-600).filter(x=>x&&Array.isArray(x.pts)).map(cleanStroke).filter(x=>x.pts.length);
+        if(strokes.length)out.ink={strokes};
+      }
+      return out;
+    });
+  if(d.settings&&Array.isArray(d.settings.noteFolders))
+    d.settings.noteFolders=d.settings.noteFolders.slice(0,200)
+      .filter(f=>f&&typeof f.path==='string'&&f.path.trim())
+      .map(f=>({path:f.path.slice(0,200),color:hexC(f.color,'#64748b')}));
+  d.notes.forEach(n=>{n.pinned=!!n.pinned;n.locked=!!n.locked;n.fav=!!n.fav;
+    n.deletedAt=typeof n.deletedAt==='string'?n.deletedAt:'';
+    n.kind=['cuaderno','documento','pdf','planificador'].includes(n.kind)?n.kind:'documento';
     n.tags=UniPure.parseTags(n.tags);if(typeof n.folder!=='string')n.folder=n.folder||'';
+    n.folder=String(n.folder).slice(0,200);
     if(remap[n.topicId])n.topicId=remap[n.topicId];if(n.topicId===undefined)n.topicId=null;
     n.resourceIds=Array.isArray(n.resourceIds)?n.resourceIds.map(x=>remap[x]||x):[];
     if(!Array.isArray(n.history))n.history=[];n.history=n.history.slice(0,10);
-    n.blocks=n.blocks.filter(b=>b&&['h2','text','code','callout','reveal','image'].includes(b.type)
-      &&(b.type!=='image'||(typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))));
-    /* Objetos flotantes/tinta de apuntes (campos opcionales, schema 6):
-       se recortan a valores seguros; cualquier otra cosa se descarta. */
-    const clampN=(v,a,b)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
-    n.blocks.forEach(b=>{
-      if(b.layout&&typeof b.layout==='object')b.layout={x:clampN(b.layout.x,0,.97),y:clampN(b.layout.y,0,20000),w:clampN(b.layout.w,.06,1)};
-      else delete b.layout;
-      if(b.obj&&typeof b.obj==='object'&&b.obj.kind==='sticker')b.obj={kind:'sticker',emoji:String(b.obj.emoji||'⭐').slice(0,8)};
-      else if(b.obj&&typeof b.obj==='object'&&b.obj.kind==='shape'&&['rect','circle','line','arrow','star','check'].includes(b.obj.shape))
-        b.obj={kind:'shape',shape:b.obj.shape,color:/^#[0-9a-f]{6}$/i.test(b.obj.color||'')?b.obj.color:'#111111'};
-      else delete b.obj;
-      if(b.ink&&typeof b.ink==='object'&&Array.isArray(b.ink.strokes)){
-        b.ink={strokes:b.ink.strokes.slice(-400).filter(s=>s&&Array.isArray(s.pts)).map(s=>({
-          c:/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#111111',w:clampN(s.w,1,24),hl:!!s.hl,
-          pts:s.pts.slice(0,1200).filter(pt=>Array.isArray(pt)&&pt.length>=2).map(pt=>[clampN(pt[0],0,1),clampN(pt[1],0,20000)])
-        })).filter(s=>s.pts.length)};
-        if(!b.ink.strokes.length)delete b.ink;
-      }else delete b.ink;
-    })});
+    n.body=String(n.body||'').slice(0,200000);
+    n.blocks=cleanBlocks(n.blocks);
+    if(n.cover&&typeof n.cover==='object')n.cover={color:hexC(n.cover.color,'#1f2937'),
+      pattern:['plain','dots','lines','grid','waves','stars'].includes(n.cover.pattern)?n.cover.pattern:'plain',
+      font:['sans','serif','mono','manuscrita'].includes(n.cover.font)?n.cover.font:'sans',
+      image:(typeof n.cover.image==='string'&&(n.cover.image.startsWith('data:image/')||UniPure.safeUrl(n.cover.image)))?n.cover.image.slice(0,2000000):''};
+    else delete n.cover;
+    if(n.pageCfg&&typeof n.pageCfg==='object')n.pageCfg={
+      size:['a4','carta','a5','legal'].includes(n.pageCfg.size)?n.pageCfg.size:'a4',
+      orient:n.pageCfg.orient==='horizontal'?'horizontal':'vertical',
+      margin:clampN(n.pageCfg.margin==null?48:n.pageCfg.margin,0,160),
+      spacing:clampN(n.pageCfg.spacing==null?28:n.pageCfg.spacing,12,80),
+      grid:clampN(n.pageCfg.grid==null?28:n.pageCfg.grid,10,80)};
+    else delete n.pageCfg;
+    if(Array.isArray(n.pages)&&n.pages.length){
+      n.pages=n.pages.slice(0,200).map(pg=>({id:UniPure.ID_RE.test(String(pg&&pg.id||''))?pg.id:uid(),
+        name:String((pg&&pg.name)||'Página').slice(0,80),
+        paper:String((pg&&pg.paper)||'lineas').slice(0,30),tint:String((pg&&pg.tint)||'blanco').slice(0,30),
+        body:String((pg&&pg.body)||'').slice(0,200000),blocks:cleanBlocks(pg&&pg.blocks)}));
+      n.pageIdx=Math.min(Math.max(0,Number(n.pageIdx)||0),n.pages.length-1);
+    }else{delete n.pages;delete n.pageIdx}
+    if(n.pdf&&typeof n.pdf==='object'&&typeof n.pdf.data==='string'&&n.pdf.data.startsWith('data:application/pdf')){
+      const annots={};
+      if(n.pdf.annots&&typeof n.pdf.annots==='object')Object.keys(n.pdf.annots).slice(0,500).forEach(k=>{
+        const pg=String(Number(k)||1);
+        annots[pg]=(Array.isArray(n.pdf.annots[k])?n.pdf.annots[k]:[]).slice(-300)
+          .filter(x=>x&&Array.isArray(x.pts)).map(cleanStroke).filter(x=>x.pts.length);});
+      n.pdf={name:String(n.pdf.name||'documento.pdf').slice(0,160),data:n.pdf.data.slice(0,12000000),
+        page:Math.max(1,Number(n.pdf.page)||1),annots,
+        comments:(Array.isArray(n.pdf.comments)?n.pdf.comments:[]).slice(0,300)
+          .map(c=>({page:Math.max(1,Number(c&&c.page)||1),text:String((c&&c.text)||'').slice(0,2000),
+            at:String((c&&c.at)||'').slice(0,40)})).filter(c=>c.text)};
+    }else delete n.pdf;
+  });
   /* IDs anidados seguros para handlers (enlaces/etapas de proyectos, constancias). */
   const safeNested=(arr)=>{(arr||[]).forEach(x=>{if(x&&typeof x==='object'&&!UniPure.ID_RE.test(String(x.id||'')))x.id=uid()})};
   d.projects.forEach(pr=>{if(!pr||typeof pr!=='object')return;safeNested(pr.stages);safeNested(pr.deliverables);safeNested(pr.links)});

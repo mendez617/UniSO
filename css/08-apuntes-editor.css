@@ -1,0 +1,202 @@
+/* ===== Editor PRO de Apuntes UniSO (componente 08) ===== */
+.np-bar{position:sticky;top:118px;z-index:58;display:flex;flex-direction:column;gap:8px;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid var(--border);border-radius:16px;padding:10px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.np-tools{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.np-tool{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;
+  padding:6px 6px 4px;border-radius:12px;border:1px solid transparent;background:transparent;
+  color:var(--txt);font-size:18px;cursor:pointer;line-height:1.15}
+.np-tool small{font-size:9.5px;font-weight:650;color:var(--mut);white-space:nowrap}
+.np-tool:hover{background:var(--surface2)}
+.np-tool.active{background:color-mix(in srgb,var(--brand) 16%,transparent);
+  border-color:color-mix(in srgb,var(--brand) 45%,transparent);color:var(--brand)}
+.np-tool.active small{color:var(--brand)}
+.np-props,.np-actions,.np-selbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;
+  border-top:1px solid var(--border);padding-top:8px}
+.np-group{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.np-group>small{font-size:11px;font-weight:700;color:var(--mut)}
+.np-swatch{width:24px;height:24px;border-radius:50%;background:var(--dot);padding:0;cursor:pointer;
+  border:2px solid color-mix(in srgb,var(--dot) 55%,var(--border))}
+.np-swatch.active{outline:2px solid var(--brand);outline-offset:2px}
+.np-color-input{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:50%;border:1px dashed var(--border);cursor:pointer;font-size:15px;position:relative}
+.np-color-input input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.np-pal{position:relative;display:inline-flex}
+.np-pal-del{position:absolute;top:-7px;right:-7px;width:15px;height:15px;border-radius:50%;padding:0;
+  border:1px solid var(--border);background:var(--surface);color:#dc2626;font-size:10px;line-height:1;cursor:pointer}
+.np-check{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;color:var(--mut);cursor:pointer}
+.np-check input{accent-color:var(--brand);width:16px;height:16px}
+.np-shape-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 7px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface2);color:var(--txt);cursor:pointer;font-size:10px;font-weight:650}
+.np-shape-btn svg{width:34px;height:26px}
+.np-shape-btn.active{border-color:var(--brand);color:var(--brand);
+  background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.np-menu{position:relative}
+.np-menu>summary{list-style:none;cursor:pointer;display:inline-flex}
+.np-menu>summary::-webkit-details-marker{display:none}
+.np-menu-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:90;min-width:230px;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:8px;
+  box-shadow:0 18px 44px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:4px}
+.np-menu-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;border:0;
+  background:transparent;color:var(--txt);font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
+.np-menu-item:hover{background:var(--surface2)}
+.np-cfg-panel{min-width:250px;gap:10px}
+.np-rot-input{width:64px;min-height:32px;border-radius:9px}
+.np-selbar{background:color-mix(in srgb,var(--brand) 8%,transparent);border-radius:12px;padding:8px 10px}
+.np-selbar[hidden]{display:none}
+
+/* Páginas y miniaturas */
+.np-pages{border:1px solid var(--border);border-radius:16px;padding:10px 12px;margin-bottom:14px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent)}
+.np-pages-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.np-thumbs{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:thin}
+.np-thumb{flex:0 0 auto;width:104px;display:flex;flex-direction:column;gap:4px}
+.np-thumb-page{position:relative;width:104px;height:144px;border-radius:8px;overflow:hidden;cursor:pointer;
+  border:2px solid var(--border);padding:6px;text-align:left;background-color:#fff}
+.np-thumb.active .np-thumb-page{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 35%,transparent)}
+.np-thumb-page svg{position:absolute;inset:0;width:100%;height:100%}
+.np-thumb-text{position:relative;display:block;font-size:8.5px;line-height:1.35;color:#44403c;
+  overflow:hidden;max-height:52px;overflow-wrap:anywhere}
+.np-thumb-name{font-size:11.5px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-thumb-ops{display:flex;gap:2px}
+.np-thumb-ops button{flex:1;min-height:26px;padding:2px;border-radius:7px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--txt);cursor:pointer;font-size:12px}
+.np-thumb-ops button.danger{color:#dc2626}
+
+/* Objetos PRO sobre la hoja */
+.sheet-obj.np-selected{outline:2px dashed var(--brand);outline-offset:3px}
+.np-obj-rotate{position:absolute;left:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--brand);color:var(--brand);font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:2}
+.sheet-obj:not(.selected):not(.np-selected) .np-obj-rotate{display:none}
+.np-obj-text{outline:none;min-height:1.6em;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;
+  border:1.5px dashed color-mix(in srgb,var(--brand) 45%,transparent);border-radius:10px;padding:.35em .5em;
+  background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.np-obj-text:focus{border-style:solid;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.np-sticky{background:#fef08a;color:#422006;border:0;border-radius:4px;padding:.7em .8em;min-height:5em;
+  box-shadow:0 10px 22px rgba(0,0,0,.20);font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive}
+.np-obj-link{display:inline-flex;align-items:center;gap:6px;padding:.45em .7em;border-radius:10px;
+  background:color-mix(in srgb,var(--brand) 12%,var(--surface));color:var(--brand);
+  font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.np-obj-media{display:block;width:100%;max-height:420px;border-radius:12px;background:#000}
+audio.np-obj-media{background:transparent;max-height:none}
+.np-obj-bad{padding:10px;border:1px dashed #dc2626;border-radius:10px;color:#dc2626;font-size:13px}
+
+/* Overlay de selección, instrumentos */
+.np-overlay{position:absolute;inset:0;z-index:5;pointer-events:none}
+.np-overlay-svg{position:absolute;inset:0;width:100%;height:100%}
+.np-sel-box{position:absolute;border:2px dashed var(--brand);border-radius:6px;
+  background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.np-eraser-ring{position:absolute;border:2px solid #dc2626;border-radius:50%;
+  background:rgba(220,38,38,.08)}
+.np-instruments{position:absolute;inset:0;z-index:6;pointer-events:none}
+.np-inst{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;
+  -webkit-user-select:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.20))}
+.np-inst:active{cursor:grabbing}
+.np-inst svg{display:block;width:100%;height:auto;pointer-events:none}
+.np-inst-rot{position:absolute;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--brand);color:var(--brand);font-weight:800;
+  display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.np-inst-draw{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;
+  border:1px solid var(--border);background:var(--surface);color:var(--txt);border-radius:999px;
+  padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:var(--card-shadow)}
+.note-locked .np-bar,.note-locked .np-pages{opacity:.55}
+.note-locked .np-inst{pointer-events:none}
+
+/* Papeles / plantillas (separación con --np-spacing) */
+.np-page{--np-spacing:28px}
+.np-paper-blanco{background-image:none}
+.np-paper-rayado{background-image:repeating-linear-gradient(transparent,transparent calc(var(--np-spacing) - 1px),
+  color-mix(in srgb,var(--border) 80%,transparent) calc(var(--np-spacing) - 1px),
+  color-mix(in srgb,var(--border) 80%,transparent) var(--np-spacing));background-position:0 1.2em}
+.np-paper-cuadriculado,.np-paper-matematicas{
+  background-image:linear-gradient(color-mix(in srgb,var(--border) 65%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--border) 65%,transparent) 1px,transparent 1px);
+  background-size:var(--np-spacing) var(--np-spacing)}
+.np-paper-matematicas{background-image:
+  linear-gradient(90deg,transparent calc(50% - 1px),color-mix(in srgb,#dc2626 55%,transparent) calc(50% - 1px),
+    color-mix(in srgb,#dc2626 55%,transparent) calc(50% + 1px),transparent calc(50% + 1px)),
+  linear-gradient(transparent calc(50% - 1px),color-mix(in srgb,#2563eb 55%,transparent) calc(50% - 1px),
+    color-mix(in srgb,#2563eb 55%,transparent) calc(50% + 1px),transparent calc(50% + 1px)),
+  linear-gradient(color-mix(in srgb,var(--border) 60%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--border) 60%,transparent) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,var(--np-spacing) var(--np-spacing),var(--np-spacing) var(--np-spacing)}
+.np-paper-punteado{background-image:radial-gradient(color-mix(in srgb,var(--mut) 55%,transparent) 1.4px,transparent 1.5px);
+  background-size:var(--np-spacing) var(--np-spacing)}
+.np-paper-diagramas{background-image:radial-gradient(color-mix(in srgb,var(--mut) 65%,transparent) 2px,transparent 2.2px),
+  linear-gradient(color-mix(in srgb,var(--border) 35%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--border) 35%,transparent) 1px,transparent 1px);
+  background-size:calc(var(--np-spacing) * 2) calc(var(--np-spacing) * 2),
+  calc(var(--np-spacing) * 2) calc(var(--np-spacing) * 2),calc(var(--np-spacing) * 2) calc(var(--np-spacing) * 2)}
+.np-paper-milimetrado{background-image:
+  linear-gradient(color-mix(in srgb,var(--border) 90%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--border) 90%,transparent) 1px,transparent 1px),
+  linear-gradient(color-mix(in srgb,var(--border) 40%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--border) 40%,transparent) 1px,transparent 1px);
+  background-size:calc(var(--np-spacing) * 5) calc(var(--np-spacing) * 5),
+  calc(var(--np-spacing) * 5) calc(var(--np-spacing) * 5),
+  calc(var(--np-spacing)) calc(var(--np-spacing)),calc(var(--np-spacing)) calc(var(--np-spacing))}
+.np-paper-cornell{background-image:
+  linear-gradient(90deg,transparent calc(28% - 1px),color-mix(in srgb,#dc2626 45%,transparent) calc(28% - 1px),
+    color-mix(in srgb,#dc2626 45%,transparent) 28%,transparent 28%),
+  linear-gradient(transparent calc(100% - 18% - 1px),color-mix(in srgb,#dc2626 45%,transparent) calc(100% - 18% - 1px),
+    color-mix(in srgb,#dc2626 45%,transparent) calc(100% - 18%),transparent calc(100% - 18%)),
+  repeating-linear-gradient(transparent,transparent calc(var(--np-spacing) - 1px),
+    color-mix(in srgb,var(--border) 75%,transparent) calc(var(--np-spacing) - 1px),
+    color-mix(in srgb,var(--border) 75%,transparent) var(--np-spacing));
+  background-position:0 0,0 0,0 1.2em}
+.np-paper-musical{background-image:repeating-linear-gradient(
+  transparent 0,transparent calc(var(--np-spacing) * .55 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * .55 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * .55),
+  transparent calc(var(--np-spacing) * .55),transparent calc(var(--np-spacing) * 1.1 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 1.1 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 1.1),
+  transparent calc(var(--np-spacing) * 1.1),transparent calc(var(--np-spacing) * 1.65 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 1.65 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 1.65),
+  transparent calc(var(--np-spacing) * 1.65),transparent calc(var(--np-spacing) * 2.2 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 2.2 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 2.2),
+  transparent calc(var(--np-spacing) * 2.2),transparent calc(var(--np-spacing) * 2.75 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 2.75 - 1px),
+  color-mix(in srgb,var(--mut) 70%,transparent) calc(var(--np-spacing) * 2.75),
+  transparent calc(var(--np-spacing) * 2.75),transparent calc(var(--np-spacing) * 4.4));
+  background-position:0 2.2em}
+.np-paper-dibujo{background-image:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--border) 85%,transparent),
+  inset 0 0 0 14px transparent,inset 0 0 0 15px color-mix(in srgb,var(--border) 55%,transparent),
+  0 2px 6px rgba(0,0,0,.10),0 24px 60px rgba(0,0,0,.14)}
+.np-paper-planificacion{background-image:
+  linear-gradient(color-mix(in srgb,var(--brand) 14%,transparent),color-mix(in srgb,var(--brand) 14%,transparent)),
+  linear-gradient(90deg,transparent calc(33.3% - 1px),color-mix(in srgb,var(--border) 90%,transparent) calc(33.3% - 1px),
+    color-mix(in srgb,var(--border) 90%,transparent) 33.3%,transparent 33.3%,
+    transparent calc(66.6% - 1px),color-mix(in srgb,var(--border) 90%,transparent) calc(66.6% - 1px),
+    color-mix(in srgb,var(--border) 90%,transparent) 66.6%,transparent 66.6%),
+  repeating-linear-gradient(transparent,transparent calc(var(--np-spacing) - 1px),
+    color-mix(in srgb,var(--border) 70%,transparent) calc(var(--np-spacing) - 1px),
+    color-mix(in srgb,var(--border) 70%,transparent) var(--np-spacing));
+  background-size:100% calc(var(--np-spacing) * 2.4),100% 100%,100% 100%;
+  background-repeat:no-repeat,no-repeat,repeat;background-position:0 0,0 0,0 calc(var(--np-spacing) * 2.4)}
+.np-paper-listas{background-image:
+  linear-gradient(90deg,transparent 44px,color-mix(in srgb,#dc2626 40%,transparent) 44px,
+    color-mix(in srgb,#dc2626 40%,transparent) 45px,transparent 45px),
+  repeating-linear-gradient(transparent,transparent calc(var(--np-spacing) - 1px),
+    color-mix(in srgb,var(--border) 80%,transparent) calc(var(--np-spacing) - 1px),
+    color-mix(in srgb,var(--border) 80%,transparent) var(--np-spacing));
+  background-position:0 0,0 1.2em}
+.np-grid-extra{box-shadow:inset 0 0 0 1px var(--border),0 2px 6px rgba(0,0,0,.10),0 24px 60px rgba(0,0,0,.14)}
+.sheet-page.tint-oscuro[class*="np-paper-"]{background-color:#171a21}
+.np-thumb-page[class*="np-paper-"]{background-size:14px 14px}
+
+/* Responsive */
+@media(max-width:760px){
+  .np-bar{top:104px;padding:8px;border-radius:14px}
+  .np-tool{min-width:50px;font-size:16px}
+  .np-tool small{font-size:8.5px}
+  .np-menu-panel{left:auto;right:0;min-width:min(260px,86vw)}
+  .np-pages{padding:8px}
+  .np-thumb{width:86px}
+  .np-thumb-page{width:86px;height:120px}
+  .np-props .sheet-ctl input[type=range]{width:86px}
+}
+@media(prefers-reduced-motion:reduce){.np-bar{backdrop-filter:none}}
