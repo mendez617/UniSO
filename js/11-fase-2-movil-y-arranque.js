@@ -566,7 +566,7 @@ idbState('get').then(st=>{
     if(!st.schemaVersion||st.schemaVersion<6)pushBackup('antes de migración v18 actividad/calendario (IndexedDB)',st);
     const p=validateImport(JSON.parse(JSON.stringify(st)));
     const curT=(db.meta&&db.meta.updatedAt)||'',idbT=(p.meta&&p.meta.updatedAt)||'';
-    if(idbT>curT){db=p;if(!db.schemaVersion||db.schemaVersion<6){db.schemaVersion=6;db.events=db.events||[];db.inbox=db.inbox||[];['syllabusUnits','topics','flashcards','questions','mockExams','projects','concepts'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]})}lastSaved=JSON.stringify(db);rawSave();render()}
+    if(idbT>curT){db=p;db.settings=db.settings||{};db.settings.theme='light';if(!db.schemaVersion||db.schemaVersion<6){db.schemaVersion=6;db.events=db.events||[];db.inbox=db.inbox||[];['syllabusUnits','topics','flashcards','questions','mockExams','projects','concepts'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]})}lastSaved=JSON.stringify(db);rawSave();render()}
     else rawSave();
   }catch(e){rawSave()}
 });
@@ -576,6 +576,9 @@ idbState('get').then(st=>{
    Solo en HTTPS público: en localhost, Live Server (red local) y file://
    no se registra nada, para no cambiar el flujo de pruebas en VS Code.
    ===================================================================== */
+function pwaInstallable(){
+  return typeof window!=='undefined'&&window.location&&window.location.protocol==='https:'&&'serviceWorker' in navigator;
+}
 if(typeof window!=='undefined'&&window.addEventListener){
   if(pwaInstallable()){
     window.addEventListener('load',()=>{

@@ -664,7 +664,7 @@ function subjectEmojiFor(name){
 function fresh(){
   return{
     sem:1,
-    settings:{title:'UniSO',name:'',emoji:'✨',theme:'dark',pass:70,font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},
+    settings:{title:'UniSO',name:'',emoji:'✨',theme:'light',pass:70,font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},
     semesters:[{n:1,name:'Primer Semestre'}],
     subjects:[],
     schemaVersion:6,
@@ -692,7 +692,7 @@ function validateImport(d,strict,byteLength){
   if(!Array.isArray(d.meta.focusLog))d.meta.focusLog=[];
   if(!d.settings||typeof d.settings!=='object')d.settings=fresh().settings;
   if(!d.settings.pass)d.settings.pass=70;
-  d.settings=Object.assign({title:'UniSO',name:'',emoji:'✨',theme:'dark',font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
+  d.settings=Object.assign({title:'UniSO',name:'',emoji:'✨',theme:'light',font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
   if(!['sistema','redonda','serif','mono','condensada'].includes(d.settings.font))d.settings.font='sistema';
   if(!['es','en','pt','fr','de','it','nl','zh','ja'].includes(d.settings.language))d.settings.language='es';
   delete d.settings.endpoint;delete d.settings.endpointToken;
@@ -839,5 +839,9 @@ if(window.__PORTABLE_STATE__){
     if(portT>=localT)db=p;
   }catch(e){}
 }
+/* Arranque siempre en tema claro, en todo UniSO. Cambiar a oscuro durante
+   la sesión sigue siendo posible, pero no se hereda al volver a abrir. */
+db.settings=db.settings||fresh().settings;
+db.settings.theme='light';
 
 

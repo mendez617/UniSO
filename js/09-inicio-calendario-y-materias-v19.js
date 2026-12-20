@@ -59,7 +59,7 @@ function applyChrome(){
 /* Ajustes: selector de temas + volver al original en un clic */
 function openSettings(){
   $('setTitle').value=db.settings.title;const _sn=$('setName');if(_sn)_sn.value=db.settings.name||'';$('setPass').value=db.settings.pass||70;
-  $('setTheme').value=db.settings.theme||'dark';
+  $('setTheme').value=db.settings.theme||'light';
   $('setFontSel').value=db.settings.font||'sistema';
   const _sl=$('setLanguage');if(_sl)_sl.value=db.settings.language||'es';
   if(typeof applyLanguage==='function')applyLanguage();
