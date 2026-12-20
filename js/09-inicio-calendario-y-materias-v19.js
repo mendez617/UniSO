@@ -4,11 +4,16 @@
    Datos intactos: solo se agrega settings.colorTheme (aditivo).
    ===================================================================== */
 const V19_THEMES=[
-  ['original','Original','Monocromático',['#111113','#f4f4f5','#8e8e98']],
-  ['grafito-azul','Grafito y Azul Apple','Grafito con azul',['#2b3442','#1c6fc4','#dbeafe']],
-  ['salvia','Salvia','Verde salvia',['#3f4f3f','#5d8a5a','#e3efe0']],
-  ['ambar','Ámbar cálido','Ámbar y miel',['#54422a','#b97d26','#f7e8c8']],
-  ['lavanda','Lavanda','Lavanda suave',['#48406a','#7c63c4','#e9e2fb']]];
+  ['original','Original','',['#111113','#f4f4f5','#8e8e98']],
+  ['grafito-azul','Grafito azul','',['#2b3442','#1c6fc4','#dbeafe']],
+  ['oceano','Océano','',['#0b2e35','#0e7c86','#d3f0f2']],
+  ['salvia','Salvia','',['#3f4f3f','#5d8a5a','#e3efe0']],
+  ['menta','Menta','',['#173a2e','#1f9d74','#d9f4e7']],
+  ['ambar','Ámbar','',['#54422a','#b97d26','#f7e8c8']],
+  ['coral','Coral','',['#4a241c','#d95d43','#ffe3d9']],
+  ['rosa','Rosa','',['#472233','#c2517d','#fbe0ea']],
+  ['lavanda','Lavanda','',['#48406a','#7c63c4','#e9e2fb']],
+  ['ciruela','Ciruela','',['#3a1f3d','#8e44ad','#f0ddf7']]];
 function v19ColorTheme(){const v=db.settings&&db.settings.colorTheme;return V19_THEMES.some(t=>t[0]===v)?v:'original'}
 function setColorTheme(name){
   if(!V19_THEMES.some(t=>t[0]===name))name='original';
