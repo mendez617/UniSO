@@ -138,16 +138,12 @@ function renderSubjectV18(){
   }
 
   if(view.tab==='apuntes'){
+    /* Biblioteca Pro (js/12) trae su propia barra: buscar/crear/importar.
+       Aquí solo quedan las plantillas rápidas, sin duplicar controles. */
     body=`
-      <div class="form-bar" style="justify-content:space-between">
-        <input id="noteSearchInp" placeholder="Buscar en apuntes, etiquetas, carpetas, temas…" aria-label="Buscar en apuntes" value="${esc(ui.noteQ)}" oninput="ui.noteQ=this.value;updateNotesOnly('${s.id}')">
-        <input placeholder="Etiqueta" aria-label="Filtrar por etiqueta" value="${esc(ui.noteTag||'')}" style="width:120px" oninput="ui.noteTag=this.value;updateNotesOnly('${s.id}')">
-        <input placeholder="Carpeta" aria-label="Filtrar por carpeta" value="${esc(ui.noteFolder||'')}" style="width:120px" oninput="ui.noteFolder=this.value;updateNotesOnly('${s.id}')">
-        <div class="row">
-          <button class="small" onclick="noteFromTemplate('resumen','${s.id}')">Plantilla resumen</button>
-          <button class="small" onclick="noteFromTemplate('formulas','${s.id}')">Plantilla código / fórmulas</button>
-          <button class="primary" onclick="createBlankNote('${s.id}')">+ Nuevo apunte</button>
-        </div>
+      <div class="form-bar" style="justify-content:flex-end">
+        <button class="small" onclick="noteFromTemplate('resumen','${s.id}')">Plantilla resumen</button>
+        <button class="small" onclick="noteFromTemplate('formulas','${s.id}')">Plantilla código / fórmulas</button>
       </div>
       <div class="item-list" id="notesContainer">
         ${renderNotesListHtml(N)}
