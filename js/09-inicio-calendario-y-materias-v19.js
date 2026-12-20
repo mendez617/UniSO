@@ -68,7 +68,9 @@ function openSettings(){
   $('backupInfo').textContent=db.meta&&db.meta.lastBackup?'Último respaldo: '+new Date(db.meta.lastBackup).toLocaleString(appLocale()):'Aún no has descargado un respaldo.';
   $('netInfo').textContent=navigator.onLine?'Estado: en línea.':'Estado: sin conexión (funcionamiento local activo).';
   v19PaintThemePicker();
+  document.querySelectorAll('#settingsDlg .settings-advanced').forEach(d=>{d.open=false});
   $('settingsDlg').showModal();
+  $('settingsDlg').scrollTop=0;
 }
 function saveSettings(){
   const pass=Number($('setPass').value);
@@ -83,14 +85,8 @@ function saveSettings(){
   if(!V19_THEMES.some(t=>t[0]===db.settings.colorTheme))db.settings.colorTheme='original';
   $('settingsDlg').close();save();render();updateAIStatus();
 }
-/* Más ajustes: abre Ajustes directo en la parte interna (datos/sync/historial). */
-function openMoreSettings(){
-  openSettings();
-  setTimeout(()=>{
-    document.querySelectorAll('#settingsDlg .settings-advanced').forEach(d=>{d.open=true});
-    const sec=$('moreSettingsSection');if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:'smooth',block:'start'});
-  },60);
-}
+/* Más ajustes: un solo acceso; abre Ajustes normal, desde arriba. */
+function openMoreSettings(){openSettings()}
 /* ---------- Inicio en 4 niveles, sin accesos rápidos duplicados ---------- */
 function v19NextClass(){
   const st=classStatus();
