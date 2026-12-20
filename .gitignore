@@ -1,0 +1,18 @@
+# Generado al construir; se recrea con: node construir.mjs
+dist/
+
+# Respaldos locales de archivos completos; Git guarda el historial del código
+respaldo/
+*.bak
+*antes*.html
+
+# Datos personales / sincronización: nunca al repositorio
+*.json
+!orden.json
+!.vscode/*.json
+uniso-sincronizacion.json
+respaldo-uniso*.json
+
+# Sistema y editores
+.DS_Store
+node_modules/

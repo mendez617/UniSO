@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UniSO · TecNm</title><!-- UniSO v26 Fase 4 (esquema 6): sincronización por archivo iCloud/Drive con sobre revisión/hash, conflictos sin sobrescribir en silencio, guardado verificado y flujo manual Safari. Solo Mac; Samsung congelado. -->
+<link rel="stylesheet" href="css/01-base-y-componentes.css">
+<link rel="stylesheet" href="css/02-calendario-y-estudio.css">
+<link rel="stylesheet" href="css/03-encabezado-y-calendario-pastel.css">
+<link rel="stylesheet" href="css/04-temas-inicio-y-materia.css">
+<link rel="stylesheet" href="css/05-fases-1-y-2-movil.css">
+<link rel="stylesheet" href="css/06-materia-y-sincronizacion.css">
+<meta name="theme-color" content="#0b0b0c">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <button class="burger" aria-label="Abrir menú" onclick="toggleDrawer(true)">☰</button>
+      <span class="brand-title" id="appTitle" role="button" tabindex="0" aria-label="Ir a Inicio" onclick="goHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome()}">TecNm</span>
+      <span class="sem-pill" id="semBadge">Semestre</span>
+    </div>
+    <div class="nav-pills">
+      <span id="saved" role="alert"></span><span id="syncBadge" hidden></span>
+      <button class="nav-pill" id="navHome" onclick="goHome()">Inicio</button>
+      <button class="nav-pill" id="navSubjects" onclick="goSubjects()">Materias</button>
+      <button class="nav-pill" id="navCalendar" onclick="goCalendar()">Calendario</button>
+      <button class="nav-pill" id="navStudy" onclick="goStudy()">Estudio</button>
+      <button class="nav-pill" id="navInbox" onclick="goInbox()">Bandeja</button>
+      <button class="nav-pill" id="navSearch" onclick="openSearchDlg()" aria-label="Buscar en todo (Ctrl+K)">Buscar ⌘K</button>
+      <button class="nav-pill" id="navMore" onclick="v23ToggleMore(true,this)" aria-haspopup="true" aria-expanded="false">Más <span class="v23-badge" id="v23BadgeDesk" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="drawer" aria-label="Menú lateral">
+  <div class="drawer-head">
+    <strong id="drawerTitle">Menú</strong>
+    <button class="icon-btn ghost" aria-label="Cerrar menú" onclick="toggleDrawer(false)">✕</button>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-label">Navegación</div>
+    <button class="drawer-item" id="dNavHome" onclick="toggleDrawer(false);goHome()"><span>Inicio</span><span>→</span></button>
+    <button class="drawer-item" id="dNavSubjects" onclick="toggleDrawer(false);goSubjects()"><span>Materias</span><span id="dSubCount">0</span></button>
+    <button class="drawer-item" id="dNavCalendar" onclick="toggleDrawer(false);goCalendar()"><span>Calendario</span><span>📅</span></button>
+    <button class="drawer-item" id="dNavInbox" onclick="toggleDrawer(false);goInbox()"><span>Bandeja de entrada</span><span id="dInboxCount">0</span></button>
+    <button class="drawer-item" id="dNavStudy" onclick="toggleDrawer(false);goStudy()"><span>Centro de estudio</span><span id="dDueCount">0</span></button>
+    <button class="drawer-item" id="dNavProjects" onclick="toggleDrawer(false);goProjects()"><span>Proyectos</span><span id="dProjCount">0</span></button>
+    <button class="drawer-item" id="dNavAnalytics" onclick="toggleDrawer(false);goAnalytics()"><span>Analíticas</span><span>📊</span></button>
+    <button class="drawer-item" id="dNavKnowledge" onclick="toggleDrawer(false);goKnowledge()"><span>Base de conocimiento</span><span id="dKbCount">0</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openSearchDlg()"><span>Búsqueda global</span><span>⌘K</span></button>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-label">Semestres</div>
+    <div id="drawerSemesters"></div>
+    <div class="drawer-grid" style="margin-top:8px">
+      <button class="small" onclick="addSemester()">+ Semestre</button>
+      <button class="small" onclick="renameSemester()">Renombrar</button>
+      <button class="small danger" style="grid-column:1/-1" onclick="deleteSemester()">Eliminar semestre actual</button>
+    </div>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-label">Herramientas</div>
+    <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span>Temporizador Pomodoro</span><span>⌘</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openPalette()"><span>Paleta rápida</span><span>⌘K</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span>Deshacer último cambio</span><span>⌘Z</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span>Compartir resumen</span><span>↗</span></button>
+  </div>
+
+  <div class="drawer-section">
+    <div class="drawer-label">Tipo de letra</div>
+    <select id="drawerFont" aria-label="Tipo de letra" style="width:100%" onchange="setFont(this.value)">
+      <option value="sistema">Sistema</option>
+      <option value="redonda">Redonda</option>
+      <option value="serif">Serif</option>
+      <option value="mono">Mono</option>
+      <option value="condensada">Condensada</option>
+    </select>
+  </div>
+
+  <div class="drawer-section" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border)">
+    <div class="drawer-label">Preferencias y respaldo</div>
+    <div class="drawer-grid">
+      <button class="small" onclick="toggleThemeQuick()">Tema: <span id="themeLabel">Oscuro</span></button>
+      <button class="small" onclick="toggleDrawer(false);openSettings()">Ajustes y datos</button>
+    </div>
+  </div>
+</aside>
+
+<main id="view" aria-label="Contenido principal" tabindex="-1"></main>
+<nav class="v23-bottomnav" id="v23BottomNav" aria-label="Navegación principal móvil">
+  <button type="button" data-v23nav="home" onclick="goHome()"><span class="v23-nav-ico" aria-hidden="true">⌂</span><span>Inicio</span></button>
+  <button type="button" data-v23nav="subjects" onclick="goSubjects()"><span class="v23-nav-ico" aria-hidden="true">▦</span><span>Materias</span></button>
+  <button type="button" data-v23nav="calendar" onclick="goCalendar()"><span class="v23-nav-ico" aria-hidden="true">▤</span><span>Calendario</span></button>
+  <button type="button" data-v23nav="study" onclick="goStudy()"><span class="v23-nav-ico" aria-hidden="true">✎</span><span>Estudio</span></button>
+  <button type="button" data-v23nav="more" id="v23MoreBtn" onclick="v23ToggleMore(true,this)" aria-haspopup="true" aria-expanded="false"><span class="v23-nav-ico" aria-hidden="true">•••</span><span>Más</span><span class="v23-badge" id="v23BadgeMore" hidden>0</span></button>
+</nav>
+<div class="v23-more-backdrop" id="v23MoreBackdrop" onclick="v23ToggleMore(false)"></div>
+<section class="v23-more-sheet" id="v23MoreSheet" onkeydown="if(event.key==='Escape')v23ToggleMore(false)" role="dialog" aria-modal="false" aria-label="Más opciones">
+  <div class="v23-more-head"><strong>Más</strong><button type="button" class="icon-btn ghost" id="v23MoreClose" aria-label="Cerrar menú Más" onclick="v23ToggleMore(false)">✕</button></div>
+  <button type="button" class="v23-more-item" data-v23more="inbox" onclick="v23MoreGo('inbox')"><span>Bandeja</span><span class="v23-badge" id="v23BadgeInbox">0</span></button>
+  <button type="button" class="v23-more-item" data-v23more="search" onclick="v23MoreGo('search')"><span>Buscar</span><span aria-hidden="true">⌘K</span></button>
+  <button type="button" class="v23-more-item" data-v23more="projects" onclick="v23MoreGo('projects')"><span>Proyectos</span><span aria-hidden="true">→</span></button>
+  <button type="button" class="v23-more-item" data-v23more="analytics" onclick="v23MoreGo('analytics')"><span>Analíticas</span><span aria-hidden="true">→</span></button>
+  <button type="button" class="v23-more-item" data-v23more="knowledge" onclick="v23MoreGo('knowledge')"><span>Conocimiento</span><span aria-hidden="true">→</span></button>
+  <button type="button" class="v23-more-item" data-v23more="pomodoro" onclick="v23MoreGo('pomodoro')"><span>Pomodoro</span><span aria-hidden="true">◷</span></button>
+  <button type="button" class="v23-more-item" data-v23more="settings" onclick="v23MoreGo('settings')"><span>Ajustes</span><span aria-hidden="true">⚙</span></button>
+</section>
+
+
+<dialog id="subjectDlg">
+  <h3 id="dlgTitle" style="margin:0">Materia</h3>
+  <label>Tipo</label><select id="sKind"><option value="materia">Materia</option><option value="actividad">Actividad complementaria</option></select>
+  <label>Nombre</label><input id="sName">
+  <label>Profesor</label><input id="sProf">
+  <label>Créditos</label><input id="sCredits" type="number" min="0">
+  <label>Estado</label><select id="sState"><option>Pendiente</option><option>Cursando</option><option>Terminada</option></select>
+  <label>Ícono o sigla (opcional)</label><input id="sEmoji" maxlength="4">
+  <div class="row" style="margin-top:18px">
+    <button class="primary" onclick="saveSubject()">Guardar</button>
+    <button onclick="subjectDlg.close()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="settingsDlg">
+  <h3 style="margin:0">Ajustes</h3><section class="set-section"><h4>Apariencia</h4><p class="meta">Nombre del sistema, modo claro u oscuro, letra y tema de color. Se guarda en este equipo.</p>
+  <label>Nombre del sistema</label><input id="setTitle" maxlength="60">
+  
+  <label>Tema</label><select id="setTheme"><option value="dark">Oscuro (Negro)</option><option value="light">Claro (Blanco)</option></select>
+  <label>Tipo de letra</label><select id="setFontSel"><option value="sistema">Sistema</option><option value="redonda">Redonda</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="condensada">Condensada</option></select>
+  <label>Tema de color</label>
+  <div class="theme-picker" id="themePicker" role="group" aria-label="Tema de color">
+    <button type="button" class="theme-opt" data-theme-opt="original" onclick="setColorTheme('original')"><span class="sw"><i style="background:#111113"></i><i style="background:#f4f4f5"></i><i style="background:#8e8e98"></i></span>Original<small>Monocromático</small></button>
+    <button type="button" class="theme-opt" data-theme-opt="grafito-azul" onclick="setColorTheme('grafito-azul')"><span class="sw"><i style="background:#2b3442"></i><i style="background:#1c6fc4"></i><i style="background:#dbeafe"></i></span>Grafito y Azul Apple<small>Grafito con azul</small></button>
+    <button type="button" class="theme-opt" data-theme-opt="salvia" onclick="setColorTheme('salvia')"><span class="sw"><i style="background:#3f4f3f"></i><i style="background:#5d8a5a"></i><i style="background:#e3efe0"></i></span>Salvia<small>Verde salvia</small></button>
+    <button type="button" class="theme-opt" data-theme-opt="ambar" onclick="setColorTheme('ambar')"><span class="sw"><i style="background:#54422a"></i><i style="background:#b97d26"></i><i style="background:#f7e8c8"></i></span>Ámbar cálido<small>Ámbar y miel</small></button>
+    <button type="button" class="theme-opt" data-theme-opt="lavanda" onclick="setColorTheme('lavanda')"><span class="sw"><i style="background:#48406a"></i><i style="background:#7c63c4"></i><i style="background:#e9e2fb"></i></span>Lavanda<small>Lavanda suave</small></button>
+  </div>
+  <button type="button" class="small" onclick="setColorTheme('original')">Volver al tema original</button></section><section class="set-section"><h4>Preferencias académicas</h4><p class="meta">Se usa en promedios.</p><label>Calificación mínima para aprobar</label><input id="setPass" type="number" min="0" max="100">
+  <div class="row" style="margin-top:16px">
+    <button class="primary" onclick="saveSettings()">Guardar</button>
+    <button onclick="settingsDlg.close()">Cerrar</button>
+  </div>
+  </section><section class="set-section"><h4>Respaldos y archivos</h4><p class="meta">Descarga un respaldo JSON o una copia portátil HTML para pasar todo tal cual a otra computadora. Importar reemplaza los datos actuales; antes se guarda una copia en el historial.</p>
+  <div class="row">
+    <button onclick="exportData()">Descargar respaldo (.json)</button>
+    <label style="border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13.5px">Importar respaldo<input type="file" accept=".json" hidden onchange="importData(this)"></label>
+  </div>
+  <p class="meta" id="backupInfo"></p>
+  <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+  <strong style="font-size:14px">Sincronización por archivo (iCloud Drive / Google Drive)</strong>
+  <p class="meta" id="netInfo"></p>
+  <label>Nombre de este dispositivo</label><input id="setSyncDevice" maxlength="40" placeholder="Mac de Luis" onchange="setSyncDevice(this.value)">
+  <p class="meta" id="syncInfo" role="status" aria-live="polite"></p>
+  <div id="syncManualSteps"></div>
+  <div class="row">
+    <button class="small" onclick="linkFile()">Vincular archivo nuevo</button>
+    <button class="small" onclick="openLinked()">Vincular archivo existente</button>
+    <button class="small" onclick="syncNow(true)">Sincronizar ahora</button>
+    <button class="small" id="syncRelinkBtn" onclick="relinkFile()" hidden>Volver a vincular</button>
+    <button class="small" onclick="unlinkFile()">Desvincular</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="small" onclick="exportSyncFile()">Exportar archivo de sincronización</button>
+    <label style="border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13.5px">Importar archivo de sincronización<input type="file" accept=".json" hidden onchange="importSyncFile(this)"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="primary small" onclick="portableCopy()">Guardar copia portátil (.html)</button>
+  </div>
+  </section><section class="set-section"><h4>Asistente e IA</h4><p class="meta">El asistente local funciona sin internet y sin enviar datos. La IA externa es opcional y está apagada hasta que la enciendas.</p>  <strong style="font-size:14px">IA externa</strong>
+  <div class="switch-row"><span><strong>Permitir IA externa</strong><span class="meta" style="display:block">Si está apagado, solo responde el asistente local en tu equipo. Si lo enciendes, al preguntar se envía tu mensaje y un contexto escolar breve (materias, tareas pendientes, exámenes próximos y promedio) a Pollinations/Kilo, o a Puter/Gemini si tocas «IA avanzada».</span></span>
+  <input type="checkbox" id="setAiExternal" aria-label="Permitir IA externa"></div>
+  <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+  <strong style="font-size:14px">Nova-9</strong>
+  <div class="switch-row"><span><strong>Activar Nova-9</strong><span class="meta" style="display:block">Si está desactivada, no se ve. Solo avisa de clase próxima, vencimientos o racha.</span></span>
+  <input type="checkbox" id="setNovaEnabled" aria-label="Activar Nova-9" onchange="setNovaEnabled(this.checked)"></div>
+  <div class="switch-row"><span><strong>Silenciar Nova-9</strong><span class="meta" style="display:block">Silenciada no aparece sola; puedes tocarla cuando quieras verla.</span></span>
+  <input type="checkbox" id="setNovaMuted" aria-label="Silenciar Nova-9" onchange="setNovaMuted(this.checked)"></div>
+  <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+  <strong style="font-size:14px">Historial de respaldos locales</strong>
+  <p class="meta">Se guarda una copia antes de importar, restaurar o migrar (máx. 10 en IndexedDB, espejo local con tope de espacio, sin secretos).</p>
+  <div id="backupHistory"></div>
+  <p class="meta" id="v25SettingsStatus" role="status" aria-live="polite"></p>
+  </section><section class="set-section"><h4>Espacio e integridad</h4>
+  <p class="meta">Solo lectura: esto no repara ni borra nada. Sirve para ver cuánto ocupan tus datos y si hay registros por revisar.</p>
+  <div class="meta" id="storageInfo"></div>
+  <div class="meta" id="integrityInfo" style="margin-top:10px"></div>
+  </section>
+</dialog>
+
+<dialog id="v25ConfirmDlg" aria-labelledby="v25ConfirmTitle">
+  <h3 id="v25ConfirmTitle" style="margin:0">Confirmar</h3>
+  <p class="meta" id="v25ConfirmBody" style="margin:10px 0 0;line-height:1.55"></p>
+  <div class="row" style="margin-top:18px">
+    <button id="v25ConfirmOk" class="primary">Continuar</button>
+    <button id="v25ConfirmCancel">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="syncDlg" aria-labelledby="syncDlgTitle">
+  <h3 id="syncDlgTitle" style="margin:0">Conflicto de sincronización</h3>
+  <p class="meta" id="syncDlgBody" style="margin:10px 0 0;line-height:1.6;white-space:pre-line"></p>
+  <div class="row" style="margin-top:18px;flex-wrap:wrap">
+    <button id="syncKeepLocal" class="primary">Quedarme con lo de esta Mac</button>
+    <button id="syncUseFile">Usar lo del archivo</button>
+    <button id="syncCancel">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="gradeDlg" aria-labelledby="gradeDlgTitle">
+  <h3 id="gradeDlgTitle" style="margin:0">Editar calificación</h3>
+  <label for="gdUnit">Número de unidad</label><input id="gdUnit" type="number" min="1" max="60" step="1">
+  <label for="gdName">Nombre (opcional)</label><input id="gdName" placeholder="Unidad 1">
+  <p id="gdError" class="meta" role="alert" style="color:var(--err);min-height:18px;margin:6px 0 0"></p>
+  <label for="gdValue">Calificación (0-100)</label><input id="gdValue" type="number" min="0" max="100" step="any">
+  <div class="dlg-actions">
+    <button id="gdDelete" class="danger-soft" onclick="deleteGradeFromDlg()">Eliminar</button>
+    <span class="spacer"></span>
+    <button onclick="document.getElementById('gradeDlg').close()">Cancelar</button>
+    <button class="primary" onclick="saveGradeDlg()">Guardar cambios</button>
+  </div>
+</dialog>
+
+<dialog id="itemDlg">
+  <h3 id="iTitle" style="margin:0">Editar</h3>
+  <label>Nombre</label><input id="iName">
+  <label>Fecha</label><input id="iDate" type="date">
+  <div id="iPriWrap"><label>Prioridad</label><select id="iPri"><option>Alta</option><option>Media</option><option>Baja</option></select></div>
+  <label>Materia</label><select id="iSubject"></select>
+  <div class="row" style="margin-top:18px">
+    <button class="primary" onclick="saveEdit()">Guardar</button>
+    <button onclick="itemDlg.close()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="focusDlg">
+  <h3 id="fLabel" style="margin:0">Sesión de estudio</h3>
+  <div id="fClock">25:00</div>
+  <label>Minutos</label><input id="fMin" type="number" value="25" min="1" max="180" onchange="focusReset()">
+  <div class="row" style="margin-top:16px">
+    <button class="primary" id="fStartBtn" onclick="focusStart()">Iniciar</button>
+    <button id="fPauseBtn" onclick="focusPause()">Pausar</button>
+    <button onclick="focusReset()">Reiniciar</button>
+    <button onclick="focusFinish(true)">Finalizar y registrar</button>
+    <button onclick="focusDlg.close()">Cerrar</button>
+  </div>
+  <p class="meta" id="focusInfo" role="status" aria-live="polite"></p>
+  <div class="pomo-history" id="focusHistory" aria-label="Historial de sesiones Pomodoro"></div>
+</dialog>
+
+<dialog id="paletteDlg">
+  <h3 style="margin:0">Paleta rápida</h3>
+  <label>Buscar acción o materia</label>
+  <input id="palInput" placeholder="Escribe…" oninput="palRender(this.value)" onkeydown="if(event.key==='Enter')palRun(0)">
+  <div id="palList" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:10px"><button onclick="paletteDlg.close()">Cerrar</button></div>
+</dialog>
+
+<dialog id="eventDlg" aria-labelledby="evTitle">
+  <h3 id="evTitle" style="margin:0">Nuevo evento</h3>
+  <label for="evName">Título</label><input id="evName" maxlength="200">
+  <label for="evKind">Tipo</label><select id="evKind" onchange="v19EventHint()"><option value="evento">Evento institucional / día completo</option><option value="recordatorio">Recordatorio</option><option value="estudio">Bloque de estudio / enfoque</option></select>
+  <label for="evDate">Fecha</label><input id="evDate" type="date">
+  <p class="meta" id="evHint" style="margin:6px 0 0"></p>
+  <label for="evTime" id="evTimeLabel">Hora de inicio (opcional)</label><input id="evTime" type="time">
+  <label for="evEnd" id="evEndLabel">Hora de fin (opcional)</label><input id="evEnd" type="time">
+  <label for="evSubject">Materia (opcional)</label><select id="evSubject"></select>
+  <div class="row" style="margin-top:18px">
+    <button class="primary" onclick="saveEvent()">Guardar</button>
+    <button id="evDelete" class="danger" onclick="deleteEvent()">Eliminar</button>
+    <button onclick="eventDlg.close()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="searchDlg" aria-labelledby="searchTitle" style="width:min(620px,94vw)">
+  <h3 id="searchTitle" style="margin:0">Búsqueda global</h3>
+  <label for="gSearchInp">Buscar en materias, tareas, exámenes, apuntes, recursos, eventos y bandeja</label>
+  <input id="gSearchInp" placeholder="Escribe…" oninput="gSearchRender(this.value)">
+  <div id="gSearchResults" style="margin-top:12px;max-height:55dvh;overflow-y:auto"></div>
+  <div class="row" style="margin-top:10px"><button onclick="searchDlg.close()">Cerrar (Esc)</button></div>
+</dialog>
+
+<dialog id="f4Dlg" aria-labelledby="f4Title">
+  <h3 id="f4Title" style="margin:0">Editar</h3>
+  <div id="f4Fields"></div>
+  <div class="row" style="margin-top:18px">
+    <button class="primary" onclick="f4Save()">Guardar</button>
+    <button onclick="document.getElementById('f4Dlg').close()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="resourceDlg" aria-labelledby="resTitle">
+  <div class="res-head">
+    <h3 id="resTitle">Recurso</h3>
+    <a id="resExternal" class="small f4-linkbtn" href="#" target="_blank" rel="noopener">Abrir fuera ↗</a>
+    <button class="small" onclick="closeResourceViewer()">Cerrar ✕</button>
+  </div>
+  <div class="res-body" id="resBody"></div>
+  <div class="res-note" id="resNote" style="display:none"></div>
+</dialog>
+
+<dialog id="calDetailDlg" aria-labelledby="calDetailTitle">
+  <h3 id="calDetailTitle" style="margin:0"></h3>
+  <p class="meta" id="calDetailMeta" style="margin:8px 0 0;line-height:1.6"></p>
+  <div class="row" style="margin-top:18px">
+    <button class="primary" id="calDetailEdit" onclick="calDetailAction('edit')">Editar</button>
+    <button id="calDetailDone" onclick="calDetailAction('done')">Completar tarea</button>
+    <button id="calDetailSubject" onclick="calDetailAction('subject')">Ir a la materia</button>
+    <button onclick="document.getElementById('calDetailDlg').close()">Cerrar</button>
+  </div>
+</dialog>
+
+
+<dialog id="v22CaptureDlg" aria-labelledby="v22CaptureTitle">
+  <h3 id="v22CaptureTitle" style="margin:0">Confirmar captura</h3>
+  <p class="meta" id="capHint" style="margin:8px 0 0;line-height:1.5"></p>
+  <div id="v22CaptureStatus" role="status" aria-live="polite" style="margin-top:8px"></div>
+  <label for="capType">Tipo</label>
+  <select id="capType" onchange="v22CaptureTypeChange()">
+    <option value="tarea">Tarea</option><option value="examen">Examen</option>
+    <option value="apunte">Apunte</option><option value="evento">Evento</option>
+  </select>
+  <label for="capTitle">Título</label><input id="capTitle" maxlength="200">
+  <label for="capSubject">Materia</label><select id="capSubject"></select>
+  <label for="capDate">Fecha</label><input id="capDate" type="date">
+  <div class="row" style="margin-top:18px">
+    <button class="primary" onclick="v22SaveCapture()">Guardar</button>
+    <button onclick="v22CancelCapture()">Cancelar</button>
+  </div>
+</dialog>
+
+<dialog id="v22ListDlg" aria-labelledby="v22ListTitle">
+  <h3 id="v22ListTitle" style="margin:0">Lista</h3>
+  <div id="v22ListStatus" role="status" aria-live="polite" style="margin-top:8px"></div>
+  <div id="v22ListBody" style="margin-top:6px"></div>
+  <div class="row" style="margin-top:16px"><button onclick="document.getElementById('v22ListDlg').close()">Cerrar</button></div>
+</dialog>
+
+<div id="v22Toast" role="status" aria-live="polite"></div>
+
+<div id="mascot" aria-label="Nova-9, tu robotito orbital de estudio">
+  <div class="v22-nova-wrap"><button id="mascotBtn" onclick="mascotNext()" title="Nova-9: clic para otro consejo" aria-label="Nova-9, clic para otro consejo"><span class="nova3d" id="nova3d" aria-hidden="true"><svg viewBox="0 0 120 130" width="100%" height="100%" role="img" aria-label="Nova-9">
+<defs>
+<linearGradient id="novaBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9ced6"/><stop offset="1" stop-color="#7d8593"/></linearGradient>
+<linearGradient id="novaFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f38"/><stop offset="1" stop-color="#07080b"/></linearGradient>
+<radialGradient id="novaCore" cx=".38" cy=".35" r=".85"><stop offset="0" stop-color="#b8fff4"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0e7490"/></radialGradient>
+<radialGradient id="novaPlanet" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+</defs>
+<line x1="60" y1="26" x2="60" y2="12" stroke="#9aa3b2" stroke-width="4" stroke-linecap="round"/>
+<circle cx="60" cy="10" r="7" fill="url(#novaPlanet)"/>
+<ellipse cx="60" cy="10" rx="15" ry="4.5" fill="none" stroke="#2dd4bf" stroke-width="2.4" transform="rotate(-14 60 10)"/>
+<rect x="14" y="58" width="13" height="30" rx="6.5" fill="url(#novaBody)" transform="rotate(18 20 73)"/>
+<rect x="93" y="58" width="13" height="30" rx="6.5" fill="url(#novaBody)" transform="rotate(-18 99 73)"/>
+<rect x="34" y="82" width="52" height="34" rx="15" fill="url(#novaBody)"/>
+<circle cx="60" cy="99" r="10" fill="url(#novaCore)"/>
+<circle cx="60" cy="99" r="10" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6"/>
+<rect x="20" y="24" width="80" height="64" rx="24" fill="url(#novaBody)"/>
+<rect x="29" y="33" width="62" height="46" rx="18" fill="url(#novaFace)"/>
+<circle cx="47" cy="54" r="6.5" fill="#5eead4"/><circle cx="73" cy="54" r="6.5" fill="#5eead4"/>
+<circle cx="49" cy="51.5" r="2" fill="#ffffff"/><circle cx="75" cy="51.5" r="2" fill="#ffffff"/>
+<path d="M50 68 Q60 75 70 68" fill="none" stroke="#5eead4" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="36" cy="65" r="3.4" fill="#f9a8d4" opacity=".8"/><circle cx="84" cy="65" r="3.4" fill="#f9a8d4" opacity=".8"/>
+<ellipse cx="42" cy="116" rx="10" ry="5" fill="#565e6c"/><ellipse cx="78" cy="116" rx="10" ry="5" fill="#565e6c"/>
+</svg></span><span class="nova-shadow" aria-hidden="true"></span></button><button id="novaMuteBtn" onclick="novaMute()" aria-label="Silenciar Nova-9" title="Silenciar Nova-9">✕</button></div>
+  <div id="mascotBubble">
+    <div class="who"><span>Nova-9 · robotito orbital</span><button class="icon-btn ghost" style="width:24px;height:24px;min-height:24px" aria-label="Silenciar Nova-9" onclick="novaMute()">✕</button></div>
+    <p id="mascotTip"></p>
+    <div class="row">
+      <button class="small" onclick="mascotNext()">Otro consejo</button>
+      <button class="small" onclick="novaMute()" title="No mostrar consejos automáticamente">Silenciar</button>
+      <button class="small" onclick="novaDisable()" title="Ocultar Nova-9 (reactívala en Ajustes)">Desactivar</button>
+      <button class="small primary" onclick="mascotHide();if(!$('ai').classList.contains('open'))toggleAI()">Abrir asistente</button>
+    </div>
+  </div>
+</div>
+<button id="aiBtn" onclick="toggleAI()" aria-label="Abrir asistente">Asistente</button>
+<section id="ai" aria-label="Asistente">
+  <div id="aiHead"><div><span id="aiHeadTxt">Asistente</span><div id="aiStatus">Asistente local · IA externa apagada</div></div><button class="icon-btn ghost" onclick="toggleAI()">✕</button></div>
+  <div id="aiMsgs"></div>
+  <div class="chips">
+    <button class="chip" onclick="ask('¿Qué tareas tengo?')">Tareas</button>
+    <button class="chip" onclick="ask('¿Cuál es mi próximo examen?')">Exámenes</button>
+    <button class="chip" onclick="ask('¿Cuál es mi promedio?')">Promedio</button>
+    <button class="chip" onclick="ask('¿Qué clases tengo hoy?')">Hoy</button>
+    <button class="chip" id="aiAdvBtn" onclick="askAdvanced()" title="Gemini 2.5 Flash vía Puter; puede pedir cuenta gratuita">IA avanzada</button>
+  </div>
+  <form id="aiForm" onsubmit="event.preventDefault();ask(aiInput.value);aiInput.value=''">
+    <input id="aiInput" placeholder="Escribe una consulta o comando…">
+    <button class="primary small">→</button>
+  </form>
+</section>
+
+<script src="js/01-logica-pura-y-datos.js"></script>
+<script src="js/02-guardado-y-componentes.js"></script>
+<script src="js/03-inicio-materias-y-actividad.js"></script>
+<script src="js/04-apuntes-y-recursos.js"></script>
+<script src="js/05-ajustes-sincronizacion-y-pomodoro.js"></script>
+<script src="js/06-asistente-nova-y-render.js"></script>
+<script src="js/07-servicios-calendario-y-bandeja.js"></script>
+<script src="js/08-temario-estudio-y-proyectos.js"></script>
+<script src="js/09-inicio-calendario-y-materias-v19.js"></script>
+<script src="js/10-fase-1-pendientes-y-captura.js"></script>
+<script src="js/11-fase-2-movil-y-arranque.js"></script>
+</body>
+</html>

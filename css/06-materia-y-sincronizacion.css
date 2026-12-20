@@ -1,0 +1,42 @@
+/* ===== UniSO v24 Fase 2B: página de materia ===== */
+.ev.ev-clase{--ev-bg:#dbeafe;--ev-edge:#2563a8;--ev-txt:#123a5c}
+.ev.ev-tarea{--ev-bg:#d1fae5;--ev-edge:#0b7a5c;--ev-txt:#064e3b}
+.ev.ev-examen{--ev-bg:#ffe4e0;--ev-edge:#c24135;--ev-txt:#6b1d16}
+.ev.ev-estudio{--ev-bg:#ede9fe;--ev-edge:#6d4fc2;--ev-txt:#3b2a6b}
+.ev.ev-institucional{--ev-bg:#fef3c7;--ev-edge:#b97d0a;--ev-txt:#5c3d05}
+body:not(.light) .ev.ev-clase{--ev-bg:rgba(59,130,196,.26);--ev-edge:#6cb2f5;--ev-txt:#dbeafe}
+body:not(.light) .ev.ev-tarea{--ev-bg:rgba(16,163,122,.26);--ev-edge:#34d399;--ev-txt:#d1fae5}
+body:not(.light) .ev.ev-examen{--ev-bg:rgba(224,90,78,.28);--ev-edge:#f08a7d;--ev-txt:#ffe4e0}
+body:not(.light) .ev.ev-estudio{--ev-bg:rgba(139,111,216,.30);--ev-edge:#b9a7ea;--ev-txt:#ede9fe}
+body:not(.light) .ev.ev-institucional{--ev-bg:rgba(217,154,22,.28);--ev-edge:#e3b26a;--ev-txt:#fef3c7}
+.u-title{font-size:16px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.u-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px}
+.u-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--mut2);white-space:nowrap}
+.u-badge.alta{color:var(--err);border-color:color-mix(in srgb,var(--err) 45%,transparent)}
+.u-badge.pend{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.u-badge.done{color:var(--ok)}
+.u-meta{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
+
+.mini-sched-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.mini-sched{display:grid;min-width:0}
+.mini-sched .ms-day{font-size:12px;font-weight:750;text-align:center;padding:7px 4px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);color:var(--mut2)}
+.mini-sched .ms-cell{padding:6px;border-right:1px solid var(--border);min-height:44px;display:flex;flex-direction:column;gap:5px}
+.mini-sched .ms-day:last-child,.mini-sched .ms-cell:last-child{border-right:0}
+.ms-block{background:var(--brand-soft);border-left:3px solid var(--brand);border-radius:8px;padding:5px 7px;font-size:12px;line-height:1.35}
+.ms-block b{display:block;font-variant-numeric:tabular-nums;font-size:12.5px}
+.ms-block .ms-room{color:var(--mut);font-size:11.5px}
+.mini-sched.big .ms-block{padding:9px 11px;font-size:13px}
+.mini-sched.big .ms-block b{font-size:15px}
+.mini-sched.big .ms-cell{min-height:74px;padding:9px}
+.ms-actions{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.doc-shell{max-width:1020px}
+.doc-block{padding:4px 44px 4px 8px}
+.doc-block-tools{position:absolute;top:2px;right:2px;margin:0;opacity:0;pointer-events:none;transition:opacity .15s;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1px}
+.doc-block:hover .doc-block-tools,.doc-block:focus-within .doc-block-tools{opacity:1;pointer-events:auto}
+.doc-block-tools button{min-height:28px;padding:2px 7px}
+@media(max-width:640px){.doc-page{padding:20px 14px}.doc-block{padding-right:8px;padding-top:30px}.doc-block-tools{opacity:.85;pointer-events:auto}}
+@media(max-width:400px){.tabs{gap:4px}.tab{padding:7px 10px;font-size:13px}.mini-sched .ms-day{font-size:11px;padding:6px 2px}.ms-block{font-size:11px;padding:4px 5px}}
+/* v26 sync */
+#syncBadge{font-size:11.5px;color:var(--mut);white-space:nowrap}
+#syncBadge.err{color:var(--warn,#fbbf24)}
+.sync-steps{margin:8px 0;padding-left:20px;line-height:1.6}
