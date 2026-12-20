@@ -66,7 +66,7 @@ function openSettings(){
 function saveSettings(){
   const pass=Number($('setPass').value);
   if(!Number.isFinite(pass)||pass<0||pass>100)return alert('La calificación mínima debe estar entre 0 y 100.');
-  db.settings.title=$('setTitle').value.trim().slice(0,60)||'TecNm';
+  db.settings.title=$('setTitle').value.trim().replace(/\s+/g,' ').slice(0,24).trim()||'TecNm';
   db.settings.pass=pass;
   db.settings.theme=$('setTheme').value;
   db.settings.font=$('setFontSel').value;

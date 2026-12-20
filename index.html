@@ -69,7 +69,7 @@
   <div class="drawer-section drawer-footer">
     <div class="drawer-grid">
       <button class="small" onclick="toggleThemeQuick()">Tema: <span id="themeLabel">Oscuro</span></button>
-      <button class="small" onclick="toggleDrawer(false);openSettings()">Ajustes y datos</button>
+      <button class="small" onclick="toggleDrawer(false);openSettings()">Ajustes</button>
     </div>
   </div>
 </aside>
@@ -111,7 +111,7 @@
 
 <dialog id="settingsDlg">
   <h3 style="margin:0">Ajustes</h3><section class="set-section"><h4>Apariencia</h4><p class="meta">Nombre del sistema, modo claro u oscuro, letra y tema de color. Se guarda en este equipo.</p>
-  <label>Nombre del sistema</label><input id="setTitle" maxlength="60">
+  <label>Nombre corto del sistema</label><input id="setTitle" maxlength="24" aria-describedby="setTitleHelp"><p class="meta" id="setTitleHelp">Máximo 24 caracteres para que no amontone el menú. Ejemplo: UAGro o TecNM.</p>
   
   <label>Tema</label><select id="setTheme"><option value="dark">Oscuro (Negro)</option><option value="light">Claro (Blanco)</option></select>
   <label>Tipo de letra</label><select id="setFontSel"><option value="sistema">Sistema</option><option value="redonda">Redonda</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="condensada">Condensada</option></select>
@@ -124,10 +124,6 @@
     <button type="button" class="theme-opt" data-theme-opt="lavanda" onclick="setColorTheme('lavanda')"><span class="sw"><i style="background:#48406a"></i><i style="background:#7c63c4"></i><i style="background:#e9e2fb"></i></span>Lavanda<small>Lavanda suave</small></button>
   </div>
   <button type="button" class="small" onclick="setColorTheme('original')">Volver al tema original</button></section><section class="set-section"><h4>Preferencias académicas</h4><p class="meta">Se usa en promedios.</p><label>Calificación mínima para aprobar</label><input id="setPass" type="number" min="0" max="100">
-  <div class="row" style="margin-top:16px">
-    <button class="primary" onclick="saveSettings()">Guardar</button>
-    <button onclick="settingsDlg.close()">Cerrar</button>
-  </div>
   </section><section class="set-section"><h4>Respaldos y archivos</h4><p class="meta">Descarga un respaldo JSON o una copia portátil HTML para pasar todo tal cual a otra computadora. Importar reemplaza los datos actuales; antes se guarda una copia en el historial.</p>
   <div class="row">
     <button onclick="exportData()">Descargar respaldo (.json)</button>
@@ -135,7 +131,7 @@
   </div>
   <p class="meta" id="backupInfo"></p>
   <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-  <strong style="font-size:14px">Sincronización por archivo (iCloud Drive / Google Drive)</strong>
+  <details class="settings-advanced"><summary>Sincronización por archivo</summary><p class="meta">Opcional. Solo si quieres pasar tus datos por iCloud Drive o Google Drive.</p>
   <p class="meta" id="netInfo"></p>
   <label>Nombre de este dispositivo</label><input id="setSyncDevice" maxlength="40" placeholder="Mac de Luis" onchange="setSyncDevice(this.value)">
   <p class="meta" id="syncInfo" role="status" aria-live="polite"></p>
@@ -151,9 +147,16 @@
     <button class="small" onclick="exportSyncFile()">Exportar archivo de sincronización</button>
     <label style="border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13.5px">Importar archivo de sincronización<input type="file" accept=".json" hidden onchange="importSyncFile(this)"></label>
   </div>
+  </details>
   <div class="row" style="margin-top:8px">
     <button class="primary small" onclick="portableCopy()">Guardar copia portátil (.html)</button>
   </div>
+  <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+  <details class="settings-advanced"><summary>Historial de respaldos locales</summary>
+  <p class="meta">Se guarda una copia antes de importar, restaurar o migrar (máx. 10 en IndexedDB, espejo local con tope de espacio, sin secretos).</p>
+  <div id="backupHistory"></div>
+  <p class="meta" id="v25SettingsStatus" role="status" aria-live="polite"></p>
+  </details>
   </section><section class="set-section"><h4>Asistente e IA</h4><p class="meta">El asistente local funciona sin internet y sin enviar datos. La IA externa es opcional y está apagada hasta que la enciendas.</p>  <strong style="font-size:14px">IA externa</strong>
   <div class="switch-row"><span><strong>Permitir IA externa</strong><span class="meta" style="display:block">Si está apagado, solo responde el asistente local en tu equipo. Si lo enciendes, al preguntar se envía tu mensaje y un contexto escolar breve (materias, tareas pendientes, exámenes próximos y promedio) a Pollinations/Kilo, o a Puter/Gemini si tocas «IA avanzada».</span></span>
   <input type="checkbox" id="setAiExternal" aria-label="Permitir IA externa"></div>
@@ -163,16 +166,15 @@
   <input type="checkbox" id="setNovaEnabled" aria-label="Activar Nova-9" onchange="setNovaEnabled(this.checked)"></div>
   <div class="switch-row"><span><strong>Silenciar Nova-9</strong><span class="meta" style="display:block">Silenciada no aparece sola; puedes tocarla cuando quieras verla.</span></span>
   <input type="checkbox" id="setNovaMuted" aria-label="Silenciar Nova-9" onchange="setNovaMuted(this.checked)"></div>
-  <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-  <strong style="font-size:14px">Historial de respaldos locales</strong>
-  <p class="meta">Se guarda una copia antes de importar, restaurar o migrar (máx. 10 en IndexedDB, espejo local con tope de espacio, sin secretos).</p>
-  <div id="backupHistory"></div>
-  <p class="meta" id="v25SettingsStatus" role="status" aria-live="polite"></p>
-  </section><section class="set-section"><h4>Espacio e integridad</h4>
+  </section><section class="set-section"><details class="settings-advanced"><summary>Espacio e integridad</summary>
   <p class="meta">Solo lectura: esto no repara ni borra nada. Sirve para ver cuánto ocupan tus datos y si hay registros por revisar.</p>
   <div class="meta" id="storageInfo"></div>
   <div class="meta" id="integrityInfo" style="margin-top:10px"></div>
-  </section>
+  </details></section>
+  <div class="settings-actions">
+    <button class="primary" onclick="saveSettings()">Guardar ajustes</button>
+    <button onclick="settingsDlg.close()">Cerrar</button>
+  </div>
 </dialog>
 
 <dialog id="v25ConfirmDlg" aria-labelledby="v25ConfirmTitle">
