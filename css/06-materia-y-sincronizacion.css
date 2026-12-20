@@ -476,3 +476,50 @@ table.sched td.sched-block .sched-class{margin:0}
 .section-guide-x{width:36px;height:36px;min-height:36px}
 @media(max-width:640px){.section-guide{gap:12px;padding:15px}.section-guide-ico{width:44px;height:44px;border-radius:14px;font-size:20px}.section-guide-copy h2{font-size:18px}.section-guide-actions{position:absolute;right:10px;bottom:12px}.section-guide-copy{padding-bottom:42px}}
 @media(prefers-reduced-motion:reduce){.section-guide{animation:none}.section-guide-out{transition:none}}
+
+/* ===== Editor de apuntes tipo hoja (Word/FreeNotes) ===== */
+.sheet-shell{max-width:none;width:100%}
+.sheet-topbar{margin-bottom:10px;padding-bottom:10px}
+.sheet-saved{margin-right:auto}
+.sheet-menu{position:relative}
+.sheet-menu-btn{list-style:none;cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:7px 14px;font-weight:700;background:var(--surface)}
+.sheet-menu-btn::-webkit-details-marker{display:none}
+.sheet-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(680px,92vw);max-height:72vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--card-shadow)}
+.sheet-menu-panel .card-box{margin:0!important;box-shadow:none}
+.sheet-toolbar{position:sticky;top:8px;z-index:50;display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid var(--border);border-radius:16px;padding:8px 10px;margin-bottom:18px;box-shadow:var(--card-shadow)}
+.sheet-tool{min-height:36px;min-width:36px;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--txt);font-size:13.5px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.sheet-tool:hover{background:var(--surface2);border-color:var(--border)}
+.sheet-hl{background:#fde68a;color:#111;border-radius:4px;padding:0 5px}
+.sheet-dot{width:22px;height:22px;min-width:22px;min-height:22px;border-radius:50%;background:var(--dot);padding:0;border:2px solid color-mix(in srgb,var(--dot) 60%,transparent)}
+.sheet-sep{width:1px;height:24px;background:var(--border);margin:0 4px}
+.sheet-ctl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);font-weight:650}
+.sheet-ctl select{min-height:36px;border-radius:10px}
+.sheet-ctl input[type=range]{width:110px;accent-color:var(--brand)}
+.sheet-scroll{overflow-x:auto;padding:4px 2px 28px}
+.sheet-page{width:min(var(--sheet-w,900px),100%);margin:0 auto;min-height:74vh;
+  padding:clamp(28px,5vw,64px) clamp(22px,6vw,72px);border-radius:10px;
+  font-size:var(--sheet-font,16px);box-shadow:0 2px 6px rgba(0,0,0,.10),0 24px 60px rgba(0,0,0,.14)}
+.sheet-page .doc-title-input{font-size:2em;margin-bottom:.7em}
+.sheet-page .doc-body-input,.sheet-page .b-text{font-size:1em;line-height:1.75;min-height:2.2em;resize:none;overflow:hidden}
+.sheet-page .b-h2{font-size:1.35em}
+.sheet-page .b-code{font-size:.88em}
+.sheet-page.paper-lineas{background-image:repeating-linear-gradient(transparent,transparent calc(1.75em - 1px),color-mix(in srgb,var(--border) 75%,transparent) calc(1.75em - 1px),color-mix(in srgb,var(--border) 75%,transparent) 1.75em);background-position:0 1.2em}
+.sheet-page.paper-cuadricula{background-image:linear-gradient(color-mix(in srgb,var(--border) 65%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--border) 65%,transparent) 1px,transparent 1px);background-size:28px 28px}
+.sheet-page.paper-puntos{background-image:radial-gradient(color-mix(in srgb,var(--mut) 55%,transparent) 1.4px,transparent 1.5px);background-size:26px 26px}
+.sheet-preview{line-height:1.75;overflow-wrap:anywhere}
+.sheet-preview p{margin:.55em 0}
+.sheet-preview ul,.sheet-preview ol{margin:.5em 0 .5em 1.4em}
+.sheet-preview mark{background:#fde68a;color:#111;border-radius:4px;padding:0 3px}
+.sheet-code{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;overflow:auto;font-size:.88em}
+.sheet-callout{border-left:4px solid var(--brand);background:var(--surface2);border-radius:0 12px 12px 0;padding:10px 16px;margin:14px 0}
+@media(max-width:640px){
+  .sheet-toolbar{top:4px;gap:3px;padding:7px}
+  .sheet-tool{min-height:38px;padding:6px 8px}
+  .sheet-ctl input[type=range]{width:76px}
+  .sheet-page{min-height:68vh;padding:26px 18px;border-radius:8px}
+  .sheet-menu-panel{width:94vw}
+  .sheet-saved{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sheet-toolbar{backdrop-filter:none}}

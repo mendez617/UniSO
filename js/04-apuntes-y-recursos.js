@@ -75,64 +75,193 @@ function noteFromTemplate(kind,subjectId){
   db.notes.push(n);ui.openNote=n.id;save();render();
 }
 
+/* ===== Editor de apuntes tipo hoja (Word/FreeNotes, reconstruido) =====
+   Datos intactos: body + blocks (schema 6). El formato vive como marcas
+   seguras en el texto (**negrita**, *cursiva*, ==resaltado==,
+   [color=rojo]..[/color]) y solo se renderiza escapado en Vista/Imprimir.
+   Preferencias de hoja por apunte: localStorage, fuera de respaldos. */
+const NOTE_SHEET_KEY='uniso-hoja-apuntes-v1';
+const NOTE_COLORS={rojo:'#dc2626',azul:'#2563eb',verde:'#059669',morado:'#7c3aed',naranja:'#ea580c',rosa:'#db2777'};
+function noteSheetPrefs(id){
+  let all={};try{all=JSON.parse(localStorage.getItem(NOTE_SHEET_KEY)||'{}')}catch(e){}
+  const p=all[id]||{};
+  return {paper:['blanco','lineas','cuadricula','puntos'].includes(p.paper)?p.paper:'blanco',
+    width:Math.min(1150,Math.max(620,+p.width||900)),
+    zoom:Math.min(140,Math.max(75,+p.zoom||100)),
+    font:Math.min(22,Math.max(13,+p.font||16))};
+}
+function noteSheetSet(id,key,val){
+  let all={};try{all=JSON.parse(localStorage.getItem(NOTE_SHEET_KEY)||'{}')}catch(e){}
+  all[id]=Object.assign(noteSheetPrefs(id),{[key]:val});
+  try{localStorage.setItem(NOTE_SHEET_KEY,JSON.stringify(all))}catch(e){}
+  render();
+}
+function noteSheetStep(id,key,delta){
+  const p=noteSheetPrefs(id);
+  noteSheetSet(id,key,p[key]+delta);
+}
+let noteFocusEl=null;
+function noteTrackFocus(el){noteFocusEl=el}
+function noteAutoGrow(el){if(!el||el.tagName!=='TEXTAREA')return;el.style.height='auto';el.style.height=Math.max(el.scrollHeight,34)+'px'}
+function noteAutoGrowAll(){document.querySelectorAll('.sheet-page textarea').forEach(noteAutoGrow)}
+function noteActiveEditor(){
+  if(noteFocusEl&&document.contains(noteFocusEl))return noteFocusEl;
+  return document.querySelector('.doc-body-input');
+}
+function noteApplyEdit(el,newVal,selStart,selEnd){
+  el.value=newVal;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.focus();try{el.setSelectionRange(selStart,selEnd)}catch(e){}
+  noteAutoGrow(el);
+}
+function noteFormat(kind){
+  const el=noteActiveEditor();if(!el)return;
+  const v=el.value||'',a=el.selectionStart||0,b=el.selectionEnd||0;
+  const sel=v.slice(a,b);
+  const wrap=(pre,post,ph)=>{const t=sel||ph;noteApplyEdit(el,v.slice(0,a)+pre+t+post+v.slice(b),a+pre.length,a+pre.length+t.length)};
+  if(kind==='bold')return wrap('**','**','texto');
+  if(kind==='italic')return wrap('*','*','texto');
+  if(kind==='highlight')return wrap('==','==','texto');
+  if(kind.startsWith('color:'))return wrap('[color='+kind.slice(6)+']','[/color]','texto');
+  if(kind==='ul'||kind==='ol'){
+    const lines=(sel||'Elemento').split('\n');
+    const out=lines.map((l,i)=>(kind==='ul'?'• ':(i+1)+'. ')+l.replace(/^(• |\d+\. )/,'')).join('\n');
+    return noteApplyEdit(el,v.slice(0,a)+out+v.slice(b),a,a+out.length);
+  }
+}
+function noteConvertBlock(id,type){
+  const el=noteActiveEditor();
+  const j=el&&el.dataset?el.dataset.block:null;
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  if(j!=null&&j!==''&&n.blocks&&n.blocks[+j]&&n.blocks[+j].type!=='image'){
+    n.blocks[+j].type=type;n.updatedAt=new Date().toISOString();save();render();
+    setTimeout(()=>{const t=document.querySelector('[data-block="'+j+'"]');if(t){t.focus();noteTrackFocus(t)}},40);
+  }else addDocBlock(id,type);
+}
+/* Render seguro: primero esc(), luego marcas de una lista blanca. */
+function noteInlineHtml(text){
+  let h=esc(text||'');
+  h=h.replace(/\[color=(rojo|azul|verde|morado|naranja|rosa)\]([\s\S]*?)\[\/color\]/g,(m,c,t)=>'<span style="color:'+NOTE_COLORS[c]+'">'+t+'</span>');
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  h=h.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  h=h.replace(/==([^=]+)==/g,'<mark>$1</mark>');
+  return h;
+}
+function noteTextHtml(text){
+  const lines=String(text||'').split('\n');let html='',list=null;
+  const close=()=>{if(list){html+='</'+list+'>';list=null}};
+  for(const line of lines){
+    const ul=line.match(/^\s*[•\-]\s+(.*)$/),ol=line.match(/^\s*\d+\.\s+(.*)$/),h=line.match(/^(#{1,3})\s+(.*)$/);
+    if(ul){if(list!=='ul'){close();html+='<ul>';list='ul'}html+='<li>'+noteInlineHtml(ul[1])+'</li>';continue}
+    if(ol){if(list!=='ol'){close();html+='<ol>';list='ol'}html+='<li>'+noteInlineHtml(ol[1])+'</li>';continue}
+    close();
+    if(h){const lv=h[1].length+1;html+='<h'+lv+'>'+noteInlineHtml(h[2])+'</h'+lv+'>'}
+    else if(line.trim())html+='<p>'+noteInlineHtml(line)+'</p>';
+  }
+  close();return html;
+}
+function notePreviewHtml(n){
+  let html=noteTextHtml(n.body||'');
+  (n.blocks||[]).forEach((b,j)=>{
+    if(b.type==='h2')html+='<h2>'+noteInlineHtml(b.text)+'</h2>';
+    else if(b.type==='code')html+='<pre class="sheet-code"><code>'+esc(b.text)+'</code></pre>';
+    else if(b.type==='callout')html+='<blockquote class="sheet-callout">'+noteTextHtml(b.text)+'</blockquote>';
+    else if(b.type==='reveal'){
+      const open=!!ui.revealed[n.id+'_'+j];
+      html+='<div class="b-reveal" onclick="ui.revealed[\''+n.id+'_'+j+'\']=!ui.revealed[\''+n.id+'_'+j+'\'];render()"><span class="eyebrow">'+(open?'Respuesta visible (toca para ocultar)':'Bloque de repaso (toca para revelar)')+'</span><div style="'+(open?'':'filter:blur(5px);user-select:none')+'">'+noteTextHtml(b.text)+'</div></div>';
+    }
+    else if(b.type==='image')html+='<img alt="Imagen del apunte" src="'+esc((typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'')+'" style="max-width:100%;border-radius:10px">';
+    else html+=noteTextHtml(b.text||'');
+  });
+  return html||'<p class="meta">Documento vacío</p>';
+}
 function noteDocumentView(n,s){
+  const prefs=noteSheetPrefs(n.id);
+  const preview=!!ui.notePreview;
   const blocksHtml=(n.blocks||[]).map((b,j)=>{
     const tools=`<div class="doc-block-tools">
       <button class="small ghost" title="Subir" onclick="moveBlock('${n.id}',${j},-1)">↑</button>
       <button class="small ghost" title="Bajar" onclick="moveBlock('${n.id}',${j},1)">↓</button>
       <button class="small ghost danger" title="Quitar bloque" onclick="delBlock('${n.id}',${j})">✕</button>
     </div>`;
-    if(b.type==='h2'){
-      return `<div class="doc-block">${tools}<input class="b-h2" value="${esc(b.text)}" placeholder="Subtítulo…" oninput="updateBlockText('${n.id}',${j},this.value)"></div>`;
-    }
-    if(b.type==='code'){
-      return `<div class="doc-block">${tools}<textarea class="b-code" spellcheck="false" placeholder="// Código o fórmula…" oninput="updateBlockText('${n.id}',${j},this.value)">${esc(b.text)}</textarea></div>`;
-    }
-    if(b.type==='callout'){
-      return `<div class="doc-block">${tools}<div class="b-callout"><textarea class="b-text" style="min-height:42px" placeholder="Nota destacada…" oninput="updateBlockText('${n.id}',${j},this.value)">${esc(b.text)}</textarea></div></div>`;
-    }
+    const foc=`data-block="${j}" onfocus="noteTrackFocus(this)" oninput="updateBlockText('${n.id}',${j},this.value);noteAutoGrow(this)"`;
+    if(b.type==='h2')return `<div class="doc-block">${tools}<input class="b-h2" ${foc} value="${esc(b.text)}" placeholder="Subtítulo…"></div>`;
+    if(b.type==='code')return `<div class="doc-block">${tools}<textarea class="b-code" spellcheck="false" ${foc} placeholder="// Código o fórmula…">${esc(b.text)}</textarea></div>`;
+    if(b.type==='callout')return `<div class="doc-block">${tools}<div class="b-callout"><textarea class="b-text" ${foc} placeholder="Nota destacada…">${esc(b.text)}</textarea></div></div>`;
     if(b.type==='reveal'){
       const open=!!ui.revealed[n.id+'_'+j];
       return `<div class="doc-block">${tools}
         <div class="b-reveal" onclick="ui.revealed['${n.id}_${j}']=!ui.revealed['${n.id}_${j}'];render()">
           <span class="eyebrow">${open?'Respuesta visible (toca para ocultar)':'Bloque de repaso (toca para revelar)'}</span>
           <div style="${open?'':'filter:blur(5px);user-select:none'}">${esc(b.text)}</div>
-        </div>
-      </div>`;
+        </div></div>`;
     }
-    if(b.type==='image'){
-      return `<div class="doc-block">${tools}<img alt="Imagen del apunte" src="${esc((typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'')}" style="max-width:100%;border-radius:10px;border:1px solid var(--border)"></div>`;
-    }
-    return `<div class="doc-block">${tools}<textarea class="b-text" placeholder="Escribe aquí…" oninput="updateBlockText('${n.id}',${j},this.value)">${esc(b.text)}</textarea></div>`;
+    if(b.type==='image')return `<div class="doc-block">${tools}<img alt="Imagen del apunte" src="${esc((typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'')}" style="max-width:100%;border-radius:10px;border:1px solid var(--border)"></div>`;
+    return `<div class="doc-block">${tools}<textarea class="b-text" ${foc} placeholder="Escribe aquí…">${esc(b.text)}</textarea></div>`;
   }).join('');
-
-  return `<div class="doc-shell">
-    <div class="doc-toolbar">
-      <button class="ghost small" onclick="ui.openNote=null;render()">← ${esc(s.name)}</button>
+  const tb=(label,title,fn)=>`<button type="button" class="sheet-tool" title="${title}" aria-label="${title}" onmousedown="event.preventDefault()" onclick="${fn}">${label}</button>`;
+  setTimeout(noteAutoGrowAll,30);
+  return `<div class="doc-shell sheet-shell">
+    <div class="doc-toolbar sheet-topbar">
+      <button class="ghost small" onclick="ui.openNote=null;ui.notePreview=false;render()">← ${esc(s.name)}</button>
+      <span class="meta sheet-saved">Guardado automático</span>
       <div class="row">
         <button class="small" onclick="togglePin('${n.id}')">${n.pinned?'Fijado':'Fijar'}</button>
-        <button class="small" onclick="copyNoteMd('${n.id}')">Copiar MD</button>
-        <button class="small" onclick="downloadNoteMd('${n.id}')">Descargar .md</button>
-        <button class="small" onclick="printNote('${n.id}')">Imprimir</button>
+        <button class="small" onclick="ui.notePreview=!ui.notePreview;render()">${preview?'Editar':'Vista'}</button>
+        <details class="sheet-menu">
+          <summary class="small sheet-menu-btn" title="Más opciones" aria-label="Más opciones">···</summary>
+          <div class="sheet-menu-panel">
+            <div class="row" style="margin-bottom:10px">
+              <button class="small" onclick="copyNoteMd('${n.id}')">Copiar MD</button>
+              <button class="small" onclick="downloadNoteMd('${n.id}')">Descargar .md</button>
+              <button class="small" onclick="printNote('${n.id}')">Imprimir</button>
+            </div>
+            ${f4NoteMetaHtml(n,s)}
+          </div>
+        </details>
       </div>
     </div>
 
-    ${f4NoteMetaHtml(n,s)}
-    <article class="doc-page">
-      <input id="docTitleInp" class="doc-title-input" value="${esc(n.name)}" placeholder="Título del apunte" oninput="updateNoteMeta('${n.id}','name',this.value)">
-      <textarea class="doc-body-input" placeholder="Empieza a escribir tu apunte libremente o agrega bloques estructurados abajo…" oninput="updateNoteMeta('${n.id}','body',this.value)">${esc(n.body||'')}</textarea>
-      <div class="doc-blocks">${blocksHtml}</div>
+    <div class="sheet-toolbar" role="toolbar" aria-label="Formato del apunte">
+      ${tb('T','Título',`noteConvertBlock('${n.id}','h2')`)}
+      ${tb('P','Párrafo',`noteConvertBlock('${n.id}','text')`)}
+      <span class="sheet-sep"></span>
+      ${tb('<b>B</b>','Negrita',"noteFormat('bold')")}
+      ${tb('<i>I</i>','Cursiva',"noteFormat('italic')")}
+      ${tb('•≡','Lista con viñetas',"noteFormat('ul')")}
+      ${tb('1≡','Lista numerada',"noteFormat('ol')")}
+      ${tb('<span class="sheet-hl">A</span>','Resaltado',"noteFormat('highlight')")}
+      ${Object.keys(NOTE_COLORS).map(c=>`<button type="button" class="sheet-tool sheet-dot" title="Color ${c}" aria-label="Color ${c}" style="--dot:${NOTE_COLORS[c]}" onmousedown="event.preventDefault()" onclick="noteFormat('color:${c}')"></button>`).join('')}
+      <span class="sheet-sep"></span>
+      ${tb('&lt;/&gt;','Código',`noteConvertBlock('${n.id}','code')`)}
+      ${tb('Nota','Nota destacada',`noteConvertBlock('${n.id}','callout')`)}
+      ${tb('Repaso','Repaso oculto',`addRevealBlock('${n.id}')`)}
+      <label class="sheet-tool sheet-img" title="Imagen">Imagen<input type="file" accept="image/*" hidden onchange="addImage('${n.id}',this)"></label>
+      <span class="sheet-sep"></span>
+      <label class="sheet-ctl"><span>Papel</span>
+        <select onchange="noteSheetSet('${n.id}','paper',this.value)">
+          ${[['blanco','Blanco'],['lineas','Líneas'],['cuadricula','Cuadrícula'],['puntos','Puntos']].map(([v,l])=>`<option value="${v}" ${prefs.paper===v?'selected':''}>${l}</option>`).join('')}
+        </select></label>
+      <label class="sheet-ctl"><span>Ancho</span>
+        <input type="range" min="620" max="1150" step="10" value="${prefs.width}" onchange="noteSheetSet('${n.id}','width',+this.value)"></label>
+      <span class="sheet-ctl"><span>Zoom</span>
+        <button type="button" class="sheet-tool" title="Alejar" onclick="noteSheetStep('${n.id}','zoom',-10)">−</button>
+        <span class="meta">${prefs.zoom}%</span>
+        <button type="button" class="sheet-tool" title="Acercar" onclick="noteSheetStep('${n.id}','zoom',10)">+</button></span>
+      <span class="sheet-ctl"><span>Letra</span>
+        <button type="button" class="sheet-tool" title="Letra más chica" onclick="noteSheetStep('${n.id}','font',-1)">A−</button>
+        <button type="button" class="sheet-tool" title="Letra más grande" onclick="noteSheetStep('${n.id}','font',1)">A+</button></span>
+    </div>
 
-      <div class="doc-add-bar">
-        <span class="meta" style="margin-right:4px">Agregar:</span>
-        <button class="small" onclick="addDocBlock('${n.id}','h2')">Subtítulo</button>
-        <button class="small" onclick="addDocBlock('${n.id}','text')">Párrafo</button>
-        <button class="small" onclick="addDocBlock('${n.id}','code')">Código</button>
-        <button class="small" onclick="addDocBlock('${n.id}','callout')">Nota</button>
-        <button class="small" onclick="addRevealBlock('${n.id}')">Repaso oculto</button>
-        <label style="border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer">Imagen<input type="file" accept="image/*" hidden onchange="addImage('${n.id}',this)"></label>
-      </div>
+    <div class="sheet-scroll">
+    <article class="doc-page sheet-page paper-${prefs.paper}" style="--sheet-w:${prefs.width}px;--sheet-font:${Math.round(prefs.font*prefs.zoom/100)}px">
+      <input id="docTitleInp" class="doc-title-input" data-no-i18n value="${esc(n.name)}" placeholder="Título del apunte" onfocus="noteTrackFocus(this)" oninput="updateNoteMeta('${n.id}','name',this.value)">
+      ${preview
+        ? `<div class="sheet-preview">${notePreviewHtml(n)}</div>`
+        : `<textarea class="doc-body-input" data-block="" placeholder="Empieza a escribir tu apunte…" onfocus="noteTrackFocus(this)" oninput="updateNoteMeta('${n.id}','body',this.value);noteAutoGrow(this)">${esc(n.body||'')}</textarea>
+           <div class="doc-blocks">${blocksHtml}</div>`}
     </article>
+    </div>
   </div>`;
 }
 
@@ -210,11 +339,11 @@ function printNote(id){
     if(b.type==='code')return `<pre style="background:#f4f4f5;padding:12px;border-radius:8px;overflow:auto"><code>${esc(b.text)}</code></pre>`;
     if(b.type==='callout')return `<blockquote style="border-left:3px solid #111;padding-left:12px;margin:12px 0">${esc(b.text)}</blockquote>`;
     if(b.type==='image')return `<img alt="" src="${esc((typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'')}" style="max-width:100%">`;
-    return `<p style="white-space:pre-wrap">${esc(b.text)}</p>`;
+    return noteTextHtml(b.text||'');
   }).join('');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(n.name)}</title>
     <style>body{font-family:-apple-system,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#111;line-height:1.6}h1{margin-bottom:16px}</style></head>
-    <body><h1>${esc(n.name)}</h1><p style="white-space:pre-wrap">${esc(n.body||'')}</p>${blocksHtml}</body></html>`);
+    <body><h1>${esc(n.name)}</h1>${noteTextHtml(n.body||'')}${blocksHtml}</body></html>`);
   w.document.close();w.focus();w.print();
 }
 
