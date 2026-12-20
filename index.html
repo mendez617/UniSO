@@ -17,19 +17,19 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <button class="burger" aria-label="Abrir menú" onclick="toggleDrawer(true)">☰</button>
-      <span class="brand-title" id="appTitle" role="button" tabindex="0" aria-label="Ir a Inicio" onclick="goHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome()}">TecNm</span>
+      <button class="burger" data-i18n-aria="openMenu" aria-label="Abrir menú" onclick="toggleDrawer(true)">☰</button>
+      <span class="brand-title" id="appTitle" role="button" tabindex="0" data-i18n-aria="goHome" aria-label="Ir a Inicio" onclick="goHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome()}">TecNm</span>
       <span class="sem-pill" id="semBadge">Semestre</span>
     </div>
     <div class="nav-pills">
       <span class="nav-pill-glider" id="navPillGlider" aria-hidden="true"></span>
       <span id="saved" role="alert"></span><span id="syncBadge" hidden></span>
-      <button class="nav-pill" id="navHome" onclick="goHome()">Inicio</button>
-      <button class="nav-pill" id="navSubjects" onclick="goSubjects()">Materias</button>
-      <button class="nav-pill" id="navCalendar" onclick="goCalendar()">Calendario</button>
-      <button class="nav-pill" id="navStudy" onclick="goStudy()">Estudio</button>
-      <button class="nav-pill" id="navInbox" onclick="goInbox()">Bandeja</button>
-      <button class="nav-pill" id="navSearch" onclick="openSearchDlg()" aria-label="Buscar en todo (Ctrl+K)">Buscar ⌘K</button>
+      <button class="nav-pill" id="navHome" data-i18n="home" onclick="goHome()">Inicio</button>
+      <button class="nav-pill" id="navSubjects" data-i18n="subjects" onclick="goSubjects()">Materias</button>
+      <button class="nav-pill" id="navCalendar" data-i18n="calendar" onclick="goCalendar()">Calendario</button>
+      <button class="nav-pill" id="navStudy" data-i18n="study" onclick="goStudy()">Estudio</button>
+      <button class="nav-pill" id="navInbox" data-i18n="inbox" onclick="goInbox()">Bandeja</button>
+      <button class="nav-pill" id="navSearch" onclick="openSearchDlg()" aria-label="Buscar en todo (Ctrl+K)" data-i18n="searchK">Buscar ⌘K</button>
     </div>
   </div>
 </header>
@@ -42,54 +42,54 @@
   </div>
 
   <div class="drawer-section drawer-section-main">
-    <div class="drawer-label">Semestres</div>
+    <div class="drawer-label" data-i18n="semesters">Semestres</div>
     <div id="drawerSemesters"></div>
     <div class="drawer-grid drawer-sem-actions">
-      <button class="small" onclick="addSemester()">+ Semestre</button>
-      <button class="small" onclick="renameSemester()">Renombrar</button>
-      <button class="small danger drawer-delete-sem" onclick="deleteSemester()">Eliminar semestre actual</button>
+      <button class="small" onclick="addSemester()" data-i18n="addSemester">+ Semestre</button>
+      <button class="small" onclick="renameSemester()" data-i18n="rename">Renombrar</button>
+      <button class="small danger drawer-delete-sem" onclick="deleteSemester()" data-i18n="deleteSemester">Eliminar semestre actual</button>
     </div>
   </div>
 
   <div class="drawer-section">
-    <div class="drawer-label">Explorar</div>
-    <button class="drawer-item" id="dNavInbox" onclick="toggleDrawer(false);goInbox()"><span>Bandeja de entrada</span><span id="dInboxCount">0</span></button>
-    <button class="drawer-item" id="dNavProjects" onclick="toggleDrawer(false);goProjects()"><span>Proyectos</span><span id="dProjCount">0</span></button>
-    <button class="drawer-item" id="dNavAnalytics" onclick="toggleDrawer(false);goAnalytics()"><span>Analíticas</span><span aria-hidden="true">→</span></button>
-    <button class="drawer-item" id="dNavKnowledge" onclick="toggleDrawer(false);goKnowledge()"><span>Base de conocimiento</span><span id="dKbCount">0</span></button>
+    <div class="drawer-label" data-i18n="explore">Explorar</div>
+    <button class="drawer-item" id="dNavInbox" onclick="toggleDrawer(false);goInbox()"><span data-i18n="inboxFull">Bandeja de entrada</span><span id="dInboxCount">0</span></button>
+    <button class="drawer-item" id="dNavProjects" onclick="toggleDrawer(false);goProjects()"><span data-i18n="projects">Proyectos</span><span id="dProjCount">0</span></button>
+    <button class="drawer-item" id="dNavAnalytics" onclick="toggleDrawer(false);goAnalytics()"><span data-i18n="analytics">Analíticas</span><span aria-hidden="true">→</span></button>
+    <button class="drawer-item" id="dNavKnowledge" onclick="toggleDrawer(false);goKnowledge()"><span data-i18n="knowledge">Base de conocimiento</span><span id="dKbCount">0</span></button>
   </div>
 
   <div class="drawer-section">
-    <div class="drawer-label">Herramientas útiles</div>
-    <button class="drawer-item" onclick="toggleDrawer(false);openSearchDlg()"><span>Buscar</span><span>⌘K</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span>Temporizador Pomodoro</span><span aria-hidden="true">◷</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span>Deshacer último cambio</span><span>⌘Z</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span>Compartir resumen</span><span aria-hidden="true">↗</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);openWelcome(true)"><span>Guía de bienvenida</span><span aria-hidden="true">✦</span></button>
+    <div class="drawer-label" data-i18n="tools">Herramientas útiles</div>
+    <button class="drawer-item" onclick="toggleDrawer(false);openSearchDlg()"><span data-i18n="search">Buscar</span><span>⌘K</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span data-i18n="pomodoro">Temporizador Pomodoro</span><span aria-hidden="true">◷</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span data-i18n="undo">Deshacer último cambio</span><span>⌘Z</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span data-i18n="share">Compartir resumen</span><span aria-hidden="true">↗</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openWelcome(true)"><span data-i18n="welcomeGuide">Guía de bienvenida</span><span aria-hidden="true">✦</span></button>
   </div>
 
   <div class="drawer-section drawer-footer">
     <div class="drawer-grid">
-      <button class="small" onclick="toggleThemeQuick()">Tema: <span id="themeLabel">Oscuro</span></button>
-      <button class="small" onclick="toggleDrawer(false);openSettings()">Ajustes</button>
+      <button class="small" data-i18n="moreSettings" onclick="toggleDrawer(false);openMoreSettings()">Más ajustes</button>
+      <button class="small" data-i18n="settings" onclick="toggleDrawer(false);openSettings()">Ajustes</button>
     </div>
   </div>
 </aside>
 
 <main id="view" aria-label="Contenido principal" tabindex="-1"></main>
 <nav class="v23-bottomnav" id="v23BottomNav" aria-label="Navegación principal móvil">
-  <button type="button" data-v23nav="home" onclick="goHome()"><span class="v23-nav-ico" aria-hidden="true">⌂</span><span>Inicio</span></button>
-  <button type="button" data-v23nav="subjects" onclick="goSubjects()"><span class="v23-nav-ico" aria-hidden="true">▦</span><span>Materias</span></button>
-  <button type="button" data-v23nav="calendar" onclick="goCalendar()"><span class="v23-nav-ico" aria-hidden="true">▤</span><span>Calendario</span></button>
-  <button type="button" data-v23nav="study" onclick="goStudy()"><span class="v23-nav-ico" aria-hidden="true">✎</span><span>Estudio</span></button>
-  <button type="button" data-v23nav="inbox" onclick="goInbox()"><span class="v23-nav-ico" aria-hidden="true">✉</span><span>Bandeja</span><span class="v23-badge" id="v23BadgeInbox" hidden>0</span></button>
+  <button type="button" data-v23nav="home" onclick="goHome()"><span class="v23-nav-ico" aria-hidden="true">⌂</span><span data-i18n="home">Inicio</span></button>
+  <button type="button" data-v23nav="subjects" onclick="goSubjects()"><span class="v23-nav-ico" aria-hidden="true">▦</span><span data-i18n="subjects">Materias</span></button>
+  <button type="button" data-v23nav="calendar" onclick="goCalendar()"><span class="v23-nav-ico" aria-hidden="true">▤</span><span data-i18n="calendar">Calendario</span></button>
+  <button type="button" data-v23nav="study" onclick="goStudy()"><span class="v23-nav-ico" aria-hidden="true">✎</span><span data-i18n="study">Estudio</span></button>
+  <button type="button" data-v23nav="inbox" onclick="goInbox()"><span class="v23-nav-ico" aria-hidden="true">✉</span><span data-i18n="inbox">Bandeja</span><span class="v23-badge" id="v23BadgeInbox" hidden>0</span></button>
 </nav>
 
 
 
 <dialog id="welcomeDlg" class="welcome-dlg" aria-labelledby="welcomeTitle" aria-describedby="welcomeBody">
   <div class="welcome-top">
-    <span class="welcome-kicker">Guía de bienvenida</span>
+    <span class="welcome-kicker" data-i18n="welcomeGuide">Guía de bienvenida</span>
     <button type="button" class="icon-btn ghost" aria-label="Saltar guía" onclick="welcomeSkip()">✕</button>
   </div>
   <div class="welcome-stage" aria-hidden="true">
@@ -100,6 +100,10 @@
     <h3 id="welcomeTitle">Bienvenido a UniSO</h3>
     <p id="welcomeBody"></p>
     <ul class="welcome-points" id="welcomePoints"></ul>
+    <div class="welcome-lang" id="welcomeLang" hidden>
+      <button type="button" class="welcome-lang-btn" data-lang="es" onclick="welcomeSetLanguage('es')">Español</button>
+      <button type="button" class="welcome-lang-btn" data-lang="en" onclick="welcomeSetLanguage('en')">English</button>
+    </div>
   </div>
   <div class="welcome-progress" id="welcomeDots" aria-label="Progreso de la guía"></div>
   <div class="welcome-actions">
@@ -125,12 +129,13 @@
 </dialog>
 
 <dialog id="settingsDlg">
-  <h3 style="margin:0">Ajustes</h3><section class="set-section"><h4>Apariencia</h4>
-  <label>Nombre (máx. 10)</label><input id="setTitle" maxlength="10" placeholder="UAGro">
+  <h3 style="margin:0" data-i18n="settings">Ajustes</h3><section class="set-section"><h4 data-i18n="appearance">Apariencia</h4>
+  <label data-i18n="nameMax">Nombre (máx. 10)</label><input id="setTitle" maxlength="10" placeholder="UAGro">
   
-  <div class="set-grid"><div><label>Modo</label><select id="setTheme"><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
-  <div><label>Letra</label><select id="setFontSel"><option value="sistema">Sistema</option><option value="redonda">Redonda</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="condensada">Condensada</option></select></div></div>
-  <label>Color</label>
+  <div class="set-grid"><div><label data-i18n="mode">Modo</label><select id="setTheme"><option value="dark" data-i18n="dark">Oscuro</option><option value="light" data-i18n="light">Claro</option></select></div>
+  <div><label data-i18n="font">Letra</label><select id="setFontSel"><option value="sistema" data-i18n="system">Sistema</option><option value="redonda" data-i18n="rounded">Redonda</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="condensada" data-i18n="condensed">Condensada</option></select></div></div>
+  <label data-i18n="color">Color</label>
+  <label data-i18n="language">Idioma</label><select id="setLanguage" onchange="setLanguage(this.value)"><option value="es">Español</option><option value="en">English</option></select>
   <div class="theme-picker" id="themePicker" role="group" aria-label="Tema de color">
     <button type="button" class="theme-opt" data-theme-opt="original" onclick="setColorTheme('original')"><span class="sw"><i style="background:#111113"></i><i style="background:#f4f4f5"></i><i style="background:#8e8e98"></i></span>Original</button>
     <button type="button" class="theme-opt" data-theme-opt="grafito-azul" onclick="setColorTheme('grafito-azul')"><span class="sw"><i style="background:#2b3442"></i><i style="background:#1c6fc4"></i><i style="background:#dbeafe"></i></span>Grafito azul</button>
@@ -142,17 +147,17 @@
     <button type="button" class="theme-opt" data-theme-opt="rosa" onclick="setColorTheme('rosa')"><span class="sw"><i style="background:#472233"></i><i style="background:#c2517d"></i><i style="background:#fbe0ea"></i></span>Rosa</button>
     <button type="button" class="theme-opt" data-theme-opt="lavanda" onclick="setColorTheme('lavanda')"><span class="sw"><i style="background:#48406a"></i><i style="background:#7c63c4"></i><i style="background:#e9e2fb"></i></span>Lavanda</button>
     <button type="button" class="theme-opt" data-theme-opt="ciruela" onclick="setColorTheme('ciruela')"><span class="sw"><i style="background:#3a1f3d"></i><i style="background:#8e44ad"></i><i style="background:#f0ddf7"></i></span>Ciruela</button>
-  </div></section><section class="set-section"><h4>Escuela</h4><label>Calificación mínima para aprobar</label><input id="setPass" type="number" min="0" max="100">
-  </section><section class="set-section"><h4>Datos</h4><p class="meta">Importar reemplaza tus datos; antes se guarda una copia.</p>
+  </div></section><section class="set-section"><h4 data-i18n="school">Escuela</h4><label data-i18n="passGrade">Calificación mínima para aprobar</label><input id="setPass" type="number" min="0" max="100">
+  </section><section class="set-section" id="moreSettingsSection"><h4 data-i18n="moreSettings">Más ajustes</h4><p class="meta" data-i18n="importWarn">Importar reemplaza tus datos; antes se guarda una copia.</p>
   <div class="row">
-    <button onclick="exportData()">Descargar respaldo (.json)</button>
-    <label style="border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13.5px">Importar respaldo<input type="file" accept=".json" hidden onchange="importData(this)"></label>
+    <button onclick="exportData()" data-i18n="downloadBackup">Descargar respaldo (.json)</button>
+    <label style="border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13.5px"><span data-i18n="importBackup">Importar respaldo</span><input type="file" accept=".json" hidden onchange="importData(this)"></label>
   </div>
   <p class="meta" id="backupInfo"></p>
   <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-  <details class="settings-advanced"><summary>Sincronización por archivo</summary><p class="meta">Opcional: iCloud Drive o Google Drive.</p>
+  <details class="settings-advanced"><summary data-i18n="fileSync">Sincronización por archivo</summary><p class="meta" data-i18n="fileSyncHint">Opcional: iCloud Drive o Google Drive.</p>
   <p class="meta" id="netInfo"></p>
-  <label>Nombre de este dispositivo</label><input id="setSyncDevice" maxlength="40" placeholder="Mac de Luis" onchange="setSyncDevice(this.value)">
+  <label data-i18n="deviceName">Nombre de este dispositivo</label><input id="setSyncDevice" maxlength="40" placeholder="Mac de Luis" onchange="setSyncDevice(this.value)">
   <p class="meta" id="syncInfo" role="status" aria-live="polite"></p>
   <div id="syncManualSteps"></div>
   <div class="row">
@@ -171,24 +176,24 @@
     <button class="primary small" onclick="portableCopy()">Guardar copia portátil (.html)</button>
   </div>
   <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-  <details class="settings-advanced"><summary>Historial de respaldos</summary>
+  <details class="settings-advanced"><summary data-i18n="backupHistory">Historial de respaldos</summary>
   <div id="backupHistory"></div>
   <p class="meta" id="v25SettingsStatus" role="status" aria-live="polite"></p>
   </details>
-  </section><section class="set-section"><h4>Asistente</h4>
+  </section><section class="set-section"><h4 data-i18n="assistant">Asistente</h4>
   <div class="switch-row"><span><strong>IA externa</strong><span class="meta" style="display:block">Apagada: todo queda en tu equipo. Encendida: tu mensaje y un resumen escolar se envían a Pollinations/Kilo, o a Puter/Gemini con «IA avanzada».</span></span>
   <input type="checkbox" id="setAiExternal" aria-label="Permitir IA externa"></div>
   <div class="switch-row"><span><strong>Nova-9</strong><span class="meta" style="display:block">Avisa de clase próxima y vencimientos.</span></span>
   <input type="checkbox" id="setNovaEnabled" aria-label="Activar Nova-9" onchange="setNovaEnabled(this.checked)"></div>
   <div class="switch-row"><span><strong>Silenciar Nova-9</strong><span class="meta" style="display:block">No aparece sola.</span></span>
   <input type="checkbox" id="setNovaMuted" aria-label="Silenciar Nova-9" onchange="setNovaMuted(this.checked)"></div>
-  </section><section class="set-section"><details class="settings-advanced"><summary>Espacio e integridad</summary><p class="meta">Solo lectura.</p>
+  </section><section class="set-section"><details class="settings-advanced"><summary data-i18n="spaceIntegrity">Espacio e integridad</summary><p class="meta" data-i18n="readOnly">Solo lectura.</p>
   <div class="meta" id="storageInfo"></div>
   <div class="meta" id="integrityInfo" style="margin-top:10px"></div>
   </details></section>
   <div class="settings-actions">
-    <button class="primary" onclick="saveSettings()">Guardar ajustes</button>
-    <button onclick="settingsDlg.close()">Cerrar</button>
+    <button class="primary" data-i18n="saveSettings" onclick="saveSettings()">Guardar ajustes</button>
+    <button data-i18n="close" onclick="settingsDlg.close()">Cerrar</button>
   </div>
 </dialog>
 
@@ -377,7 +382,7 @@
     </div>
   </div>
 </div>
-<button id="aiBtn" onclick="toggleAI()" aria-label="Abrir asistente">Asistente</button>
+<button id="aiBtn" data-i18n="assistant" onclick="toggleAI()" aria-label="Abrir asistente">Asistente</button>
 <section id="ai" aria-label="Asistente">
   <div id="aiHead"><div><span id="aiHeadTxt">Asistente</span><div id="aiStatus">Asistente local · IA externa apagada</div></div><button class="icon-btn ghost" onclick="toggleAI()">✕</button></div>
   <div id="aiMsgs"></div>

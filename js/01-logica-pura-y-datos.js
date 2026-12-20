@@ -666,7 +666,7 @@ const seedSubjects=[
 function fresh(){
   return{
     sem:2,
-    settings:{title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',pass:70,font:'sistema',aiExternal:false,novaEnabled:true,novaMuted:false},
+    settings:{title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',pass:70,font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},
     semesters:[{n:1,name:'Primer Semestre'},{n:2,name:'Segundo Semestre'}],
     subjects:seedSubjects.map(a=>({id:uid(),name:a[0],sem:a[1],state:a[2],prof:a[3],credits:a[4],emoji:a[5],kind:/actividad complementaria/i.test(a[0])?'actividad':'materia',...(/actividad complementaria/i.test(a[0])?{comp:{type:'',hours:0,creditsDone:0,targetCredits:5,constancias:[],avisos:[],notes:''}}:{})})),
     schemaVersion:6,
@@ -694,8 +694,9 @@ function validateImport(d,strict,byteLength){
   if(!Array.isArray(d.meta.focusLog))d.meta.focusLog=[];
   if(!d.settings||typeof d.settings!=='object')d.settings=fresh().settings;
   if(!d.settings.pass)d.settings.pass=70;
-  d.settings=Object.assign({title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',font:'sistema',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
+  d.settings=Object.assign({title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
   if(!['sistema','redonda','serif','mono','condensada'].includes(d.settings.font))d.settings.font='sistema';
+  if(!['es','en'].includes(d.settings.language))d.settings.language='es';
   delete d.settings.endpoint;delete d.settings.endpointToken;
   /* Seguridad: la IA externa nunca llega encendida en datos importados/restaurados. */
   d.settings.aiExternal=false;

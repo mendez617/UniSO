@@ -171,7 +171,7 @@ function applyChromeV18(){
   $('drawerTitle').textContent=title;
   document.title='UniSO · '+title;
   $('semBadge').textContent=curSemObj().name;
-  $('themeLabel').textContent=db.settings.theme==='light'?'Claro':'Oscuro';
+  const _tl=$('themeLabel');if(_tl)_tl.textContent=db.settings.theme==='light'?'Claro':'Oscuro';
   [['navCalendar','calendar'],['navInbox','inbox'],['navStudy','study'],['dNavProjects','projects'],
    ['dNavAnalytics','analytics'],['dNavKnowledge','knowledge'],['dNavInbox','inbox']]
     .forEach(([id,p])=>{const el=$(id);if(el)el.classList.toggle('on',view.page===p)});

@@ -61,6 +61,8 @@ function openSettings(){
   $('setTitle').value=db.settings.title;$('setPass').value=db.settings.pass||70;
   $('setTheme').value=db.settings.theme||'dark';
   $('setFontSel').value=db.settings.font||'sistema';
+  const _sl=$('setLanguage');if(_sl)_sl.value=(db.settings.language==='en'?'en':'es');
+  if(typeof applyLanguage==='function')applyLanguage();
   $('setAiExternal').checked=!!db.settings.aiExternal;
   renderBackupHistory();renderStorageInfo();renderIntegrityInfo();renderSyncState();
   $('backupInfo').textContent=db.meta&&db.meta.lastBackup?'Último respaldo: '+new Date(db.meta.lastBackup).toLocaleString('es-MX'):'Aún no has descargado un respaldo.';
@@ -75,10 +77,19 @@ function saveSettings(){
   db.settings.pass=pass;
   db.settings.theme=$('setTheme').value;
   db.settings.font=$('setFontSel').value;
+  const _sl2=$('setLanguage');db.settings.language=(_sl2&&_sl2.value==='en')?'en':'es';
   delete db.settings.endpoint;delete db.settings.endpointToken;
   db.settings.aiExternal=$('setAiExternal').checked;
   if(!V19_THEMES.some(t=>t[0]===db.settings.colorTheme))db.settings.colorTheme='original';
   $('settingsDlg').close();save();render();updateAIStatus();
+}
+/* Más ajustes: abre Ajustes directo en la parte interna (datos/sync/historial). */
+function openMoreSettings(){
+  openSettings();
+  setTimeout(()=>{
+    document.querySelectorAll('#settingsDlg .settings-advanced').forEach(d=>{d.open=true});
+    const sec=$('moreSettingsSection');if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:'smooth',block:'start'});
+  },60);
 }
 /* ---------- Inicio en 4 niveles, sin accesos rápidos duplicados ---------- */
 function v19NextClass(){

@@ -397,3 +397,9 @@ main{padding-bottom:150px}
   .welcome-dlg[open],.welcome-pop,.welcome-in,.welcome-orbit i{animation:none}
   .welcome-dot{transition:none}
 }
+
+/* Selector de idioma en la guía de bienvenida. */
+.welcome-lang{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.welcome-lang[hidden]{display:none}
+.welcome-lang-btn{min-height:48px;padding:10px 22px;border-radius:999px;font-weight:750}
+.welcome-lang-btn.on{background:var(--brand);color:var(--on-accent,#fff);border-color:transparent}
