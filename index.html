@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>UniSO · TecNm</title><!-- UniSO v26 Fase 4 (esquema 6): sincronización por archivo iCloud/Drive con sobre revisión/hash, conflictos sin sobrescribir en silencio, guardado verificado y flujo manual Safari. Solo Mac; Samsung congelado. -->
 <link rel="stylesheet" href="css/01-base-y-componentes.css">
 <link rel="stylesheet" href="css/02-calendario-y-estudio.css">
@@ -11,6 +11,13 @@
 <link rel="stylesheet" href="css/05-fases-1-y-2-movil.css">
 <link rel="stylesheet" href="css/06-materia-y-sincronizacion.css">
 <meta name="theme-color" content="#0b0b0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="UniSO">
 </head>
 <body>
 
@@ -69,6 +76,7 @@
   </div>
 
   <div class="drawer-section drawer-footer">
+    <button class="small drawer-settings-full" id="installAppBtn" hidden onclick="installApp()">Instalar app</button>
     <button class="small drawer-settings-full" data-i18n="moreSettings" onclick="toggleDrawer(false);openSettings()">Más ajustes</button>
   </div>
 </aside>

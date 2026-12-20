@@ -476,3 +476,36 @@ idbState('get').then(st=>{
     else rawSave();
   }catch(e){rawSave()}
 });
+
+/* =====================================================================
+   PWA instalable: manifest + service worker + botón Instalar.
+   Solo en HTTPS público: en localhost, Live Server (red local) y file://
+   no se registra nada, para no cambiar el flujo de pruebas en VS Code.
+   ===================================================================== */
+let _installPrompt=null;
+function pwaInstallable(){
+  if(typeof window==='undefined'||!('serviceWorker' in navigator))return false;
+  if(location.protocol!=='https:')return false;
+  return true;
+}
+function installApp(){
+  if(!_installPrompt)return;
+  _installPrompt.prompt();
+  _installPrompt.userChoice.then(()=>{_installPrompt=null;const b=$('installAppBtn');if(b)b.hidden=true});
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();
+    _installPrompt=e;
+    const b=$('installAppBtn');if(b)b.hidden=false;
+  });
+  window.addEventListener('appinstalled',()=>{
+    _installPrompt=null;
+    const b=$('installAppBtn');if(b)b.hidden=true;
+  });
+  if(pwaInstallable()){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+}
