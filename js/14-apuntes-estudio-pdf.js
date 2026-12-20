@@ -94,7 +94,7 @@ document.addEventListener('selectionchange',()=>{
 /* ---------- barra + panel (envoltura de noteDocumentView) ---------- */
 const NP_TABS=[['estudio','🎓 Estudio'],['plan','🗓 Planificador'],['pdf','📄 PDF'],['ia','🤖 IA']];
 function npEstBarHtml(n){
-  return '<div class="np-bar" role="toolbar" aria-label="Paneles del apunte">'
+  return '<div class="np-estbar" role="toolbar" aria-label="Paneles del apunte">'
     +NP_TABS.map(([k,l])=>'<button type="button" class="np-tab'+(npState.tab===k?' active':'')
       +'" aria-pressed="'+(npState.tab===k)+'" onclick="npTab(\''+k+'\')">'+l+'</button>').join('')
     +(n.kind==='pdf'?'<span class="np-badge">PDF</span>':'')

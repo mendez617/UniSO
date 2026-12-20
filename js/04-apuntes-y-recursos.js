@@ -693,13 +693,13 @@ function noteDocumentView(n,s){
       <span class="meta sheet-count" id="noteWordCount"></span>
       <button type="button" class="small primary sheet-export-btn" title="Exportar apunte" aria-label="Exportar apunte" onclick="openNoteExport('${n.id}')">⇪ Exportar</button>
       <button class="small sheet-pin" onclick="togglePin('${n.id}')">${n.pinned?'Fijado':'Fijar'}</button>
-      <details class="sheet-menu">
-        <summary class="small sheet-menu-btn" title="Menú del apunte" aria-label="Menú del apunte">··· Menú</summary>
-        <div class="sheet-menu-panel">
+      <span class="sheet-menu">
+        <button type="button" class="small sheet-menu-btn" title="Menú del apunte" aria-label="Menú del apunte" aria-haspopup="true" aria-expanded="false" onclick="noteMenuToggle(event,this)">··· Menú</button>
+        <div class="sheet-menu-panel" hidden role="menu" aria-label="Menú del apunte">
           ${noteMenuHtml(n,s)}
           ${f4NoteMetaHtml(n,s)}
         </div>
-      </details>
+      </span>
     </div>
 
     <div class="sheet-formatbar" role="toolbar" aria-label="Formato del apunte">
@@ -1058,7 +1058,35 @@ function noteOpenWindow(id){
     +noteExportPageHtml(n,{bg:true,ink:true,tape:true,links:true})+'</body></html>');
   w.document.close();w.focus();
 }
-/* --- Menú premium del apunte --- */
+/* --- Menú premium del apunte ---
+   Panel fijo calculado desde el botón: dentro de la píldora (overflow-x)
+   un panel absoluto quedaba recortado y el menú "no servía". */
+function noteMenuClose(){
+  document.querySelectorAll('.sheet-menu-panel:not([hidden])').forEach(p=>{p.hidden=true});
+  document.querySelectorAll('.sheet-menu-btn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function noteMenuToggle(ev,btn){
+  ev.stopPropagation();
+  const panel=btn.parentElement.querySelector('.sheet-menu-panel');
+  const open=panel.hidden;
+  noteMenuClose();
+  if(!open)return;
+  const r=btn.getBoundingClientRect();
+  panel.hidden=false;
+  panel.style.top=Math.round(r.bottom+8)+'px';
+  panel.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';
+  panel.style.maxHeight=Math.max(220,innerHeight-r.bottom-24)+'px';
+  btn.setAttribute('aria-expanded','true');
+}
+if(!window.__noteMenuBound){window.__noteMenuBound=true;
+  document.addEventListener('click',e=>{
+    const p=e.target.closest&&e.target.closest('.sheet-menu-panel');
+    if(p){if(e.target.closest('button,a,label'))setTimeout(noteMenuClose,0);return}
+    if(!(e.target.closest&&e.target.closest('.sheet-menu-btn')))noteMenuClose();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')noteMenuClose()});
+  addEventListener('resize',noteMenuClose);
+}
 function noteMenuHtml(n,s){
   const item=(icon,label,fn,cls)=>'<button type="button" class="nx-menu-item '+(cls||'')+'" onclick="'+fn+'"><span aria-hidden="true">'+icon+'</span>'+label+'</button>';
   const subjects=db.subjects.slice().sort((a,b)=>(a.sem-b.sem)||a.name.localeCompare(b.name));

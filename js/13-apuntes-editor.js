@@ -1147,6 +1147,8 @@ function npSetTool(tool){
   const cv=document.querySelector('.sheet-ink');
   if(cv)cv.classList.toggle('active',tool!=='text');
   const panel=$('notePenPanel');if(panel)panel.style.display='none';
+  const fb=document.querySelector('.sheet-formatbar');
+  if(fb)fb.style.display=tool==='text'?'':'none';
   if(tool==='text'){const el=noteActiveEditor();if(el)el.focus()}
   npRefreshBar();
   if(n)npRefreshSelUi();
@@ -1641,7 +1643,7 @@ function npBarHtml(n){
     +npToolBtn('shape','△','Formas')
     +npToolBtn('textbox','▭','Cuadro de texto')
     +'</div>'
-    +'<div class="np-props" id="npProps">'+npPropsHtml()+'</div>'
+    +'<div class="np-props" id="npProps"'+(npPrefs.tool==='text'?' hidden':'')+'>'+npPropsHtml()+'</div>'
     +'<div class="np-actions">'
     +'<button type="button" class="small" onclick="npUndo()" title="Ctrl+Z">↩ Deshacer</button>'
     +'<button type="button" class="small" onclick="npRedo()" title="Ctrl+Y">↪ Rehacer</button>'
@@ -1673,7 +1675,8 @@ function npRefreshBar(){
   const ae=document.activeElement;
   const draggingRange=ae&&ae.tagName==='INPUT'&&ae.type==='range';
   const props=$('npProps');
-  if(props&&!(draggingRange&&props.contains(ae)))props.innerHTML=npPropsHtml();
+  if(props){props.hidden=npPrefs.tool==='text';
+    if(!(draggingRange&&props.contains(ae)))props.innerHTML=npPropsHtml();}
   document.querySelectorAll('[data-np-tool]').forEach(el=>{
     const on=el.dataset.npTool===npPrefs.tool;
     el.classList.toggle('active',on);el.setAttribute('aria-pressed',on);
@@ -1755,9 +1758,10 @@ function npPagesHtml(n){
       :'<span class="meta">No hay otros apuntes (cuadernos) todavía.</span>')
     +'</div></details>'
     +'</div>'
+    +'<details class="np-thumbs-wrap"><summary class="small ghost">Miniaturas ('+n.pages.length+')</summary>'
     +'<div class="np-thumbs" role="list" aria-label="Miniaturas de páginas (arrastra para reordenar)">'
     +n.pages.map((p,i)=>npThumbHtml(n,p,i)).join('')
-    +'</div></section>';
+    +'</div></details></section>';
 }
 
 /* ---------- Montaje tras render: papel, objetos, pinch, teclado ---------- */
@@ -1881,6 +1885,8 @@ function npMount(id){
   }
   npBindKeys();
   const panel=$('notePenPanel');if(panel)panel.style.display='none';
+  const fb=document.querySelector('.sheet-formatbar');
+  if(fb)fb.style.display=npPrefs.tool==='text'?'':'none';
   const cv=document.querySelector('.sheet-ink');
   if(cv)cv.classList.toggle('active',npPrefs.tool!=='text');
   noteTool=npPrefs.tool==='text'?'text':(npPrefs.tool==='eraser'?'eraser':'pen');
@@ -1900,10 +1906,10 @@ noteDocumentView=function(n,s){
   npSyncPage(n); /* la página actual (body/blocks) manda sobre su copia */
   if(migrated)save();
   let html=npOrigDocView(n,s);
-  const inject=npBarHtml(n)+npPagesHtml(n);
   if(html.includes('<div class="sheet-stage">')){
-    html=html.replace('<div class="sheet-stage">',inject+'<div class="sheet-stage">');
-  }else html=inject+html;
+    html=html.replace('<div class="sheet-stage">',npBarHtml(n)+'<div class="sheet-stage">');
+  }else html=npBarHtml(n)+html;
+  html+=npPagesHtml(n); /* páginas discretas abajo: la hoja manda */
   setTimeout(()=>npMount(n.id),60);
   return html;
 };

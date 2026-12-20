@@ -200,3 +200,39 @@ audio.np-obj-media{background:transparent;max-height:none}
   .np-props .sheet-ctl input[type=range]{width:86px}
 }
 @media(prefers-reduced-motion:reduce){.np-bar{backdrop-filter:none}}
+
+/* ===== Orden/jerarquía (Animate+Impeccable, diff replica) =====
+   Hoja protagonista: una fila de pestañas, herramientas compactas,
+   propiedades solo con su herramienta, páginas discretas abajo. */
+.sheet-menu-panel{position:fixed;z-index:200;width:min(560px,94vw);overflow:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.sheet-menu-panel[hidden]{display:none}
+.sheet-pillbar{margin-bottom:6px}
+.sheet-formatbar{margin-bottom:6px;border-radius:999px;padding:4px 8px}
+.np-bar{position:static;gap:2px;padding:6px 8px;margin-bottom:8px;border-radius:16px}
+.np-tools{gap:2px;padding-bottom:0}
+.np-tool{min-width:48px;padding:4px 4px 3px;font-size:16px;border-radius:10px}
+.np-tool small{font-size:9px}
+.np-props,.np-actions,.np-selbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;
+  padding-top:6px;gap:6px 10px}
+.np-props>*{flex:0 0 auto}
+.np-props[hidden]{display:none}
+.np-actions .small{min-height:28px;padding:3px 9px;font-size:12px;white-space:nowrap}
+.np-swatch{width:20px;height:20px}
+.np-pages{margin:10px 0 0;padding:6px 10px;border-radius:14px}
+.np-pages-head{gap:6px 8px;font-size:13px}
+.np-thumbs-wrap>summary{cursor:pointer;list-style:none;display:inline-flex;margin-top:4px}
+.np-thumbs-wrap>summary::-webkit-details-marker{display:none}
+.np-thumbs{padding:8px 2px 2px;gap:8px}
+.np-thumb{width:76px}
+.np-thumb-page{width:76px;height:104px}
+.sheet-stage{margin-top:2px}
+@media (max-width:640px){
+  .np-tool{min-width:44px}
+  .sheet-menu-panel{width:94vw}
+}
+@media (prefers-reduced-motion:no-preference){
+  .sheet-menu-panel{animation:npMenuIn .16s ease-out}
+  @keyframes npMenuIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+}
