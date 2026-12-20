@@ -5,7 +5,7 @@
    (actualizaciones al instante) y caché con revalidación en CSS/JS/iconos
    (abre sin conexión). Los datos del usuario NO pasan por aquí:
    viven en localStorage/IndexedDB del navegador. */
-const CACHE = 'uniso-pwa-v1';
+const CACHE = 'uniso-pwa-v2';
 const SHELL = [
   './',
   './index.html',
@@ -28,6 +28,7 @@ const SHELL = [
   './js/10-fase-1-pendientes-y-captura.js',
   './js/11-idiomas.js',
   './js/11-fase-2-movil-y-arranque.js',
+  './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -37,7 +38,9 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(SHELL))
+      // Uno por uno y tolerante: si un icono PNG aún no está publicado,
+      // la instalación no se cae por eso.
+      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });
