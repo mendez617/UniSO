@@ -611,7 +611,7 @@ const UniPure=(()=>{
     const o=opts||{};const clean=stripSecrets(data||{});
     return{unisoSync:1,revision:Math.max(1,Number(o.revision)||1),
       savedAt:o.savedAt||new Date().toISOString(),
-      device:String(o.device||'Mac de Luis').slice(0,40),
+      device:String(o.device||'Mi dispositivo').slice(0,40),
       schemaVersion:6,hash:syncHash(JSON.stringify(clean)),data:clean};
   }
   function parseSyncFile(parsed){
@@ -646,29 +646,27 @@ const UniPure=(()=>{
 const esc=UniPure.esc; /* escape anti-XSS incl. comilla simple */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 
-const seedSubjects=[
-  ['Fundamentos de Programación',1,'Cursando','José Daniel Sánchez Rodríguez',5,'💻'],
-  ['Cálculo Diferencial',1,'Cursando','Martín Flores Castrejón',5,'📐'],
-  ['Matemáticas Discretas',1,'Cursando','Enrique Ramos Cruz Garcia',5,'🧮'],
-  ['Fundamentos de Investigación',1,'Cursando','Víctor Manuel Hernández Alarcón',4,'🔎'],
-  ['Taller de Administración',1,'Cursando','María Ivett Peralta Rodríguez',4,'🗂️'],
-  ['Taller de Ética',1,'Terminada','Gloria Muñoz Atilano',4,'⚖️'],
-  ['Actividad Complementaria I',1,'Cursando','',1,'🏃'],
-  ['Cálculo Integral',2,'Pendiente','',5,'∫'],
-  ['Programación Orientada a Objetos',2,'Pendiente','',5,'☕'],
-  ['Contabilidad Financiera',2,'Pendiente','',4,'🧾'],
-  ['Química',2,'Pendiente','',4,'🧪'],
-  ['Álgebra Lineal',2,'Pendiente','',5,'📊'],
-  ['Probabilidad y Estadística',2,'Pendiente','',5,'🎲'],
-  ['Actividad Complementaria II',2,'Pendiente','',1,'🎭']
-];
+/* Arranque vacío para compañeros nuevos: sin materias, profesores ni datos
+   de nadie. Solo se sugiere un icono según el nombre que escriba el usuario. */
+const seedSubjects=[];
+function subjectEmojiFor(name){
+  const n=norm(name);
+  if(/program|software|comput|sistema/.test(n))return '💻';
+  if(/calculo|algebra|matemat|estadist|probabil/.test(n))return '📐';
+  if(/quimic|biolog|fisic|ciencia/.test(n))return '🧪';
+  if(/contabil|administr|econom|financ/.test(n))return '🧾';
+  if(/actividad|deport|cultur/.test(n))return '🏃';
+  if(/etica|filosof|historia|derecho/.test(n))return '⚖️';
+  if(/investig|lectura|redacc/.test(n))return '🔎';
+  return '📚';
+}
 
 function fresh(){
   return{
-    sem:2,
-    settings:{title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',pass:70,font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},
-    semesters:[{n:1,name:'Primer Semestre'},{n:2,name:'Segundo Semestre'}],
-    subjects:seedSubjects.map(a=>({id:uid(),name:a[0],sem:a[1],state:a[2],prof:a[3],credits:a[4],emoji:a[5],kind:/actividad complementaria/i.test(a[0])?'actividad':'materia',...(/actividad complementaria/i.test(a[0])?{comp:{type:'',hours:0,creditsDone:0,targetCredits:5,constancias:[],avisos:[],notes:''}}:{})})),
+    sem:1,
+    settings:{title:'UniSO',name:'',emoji:'✨',theme:'dark',pass:70,font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},
+    semesters:[{n:1,name:'Primer Semestre'}],
+    subjects:[],
     schemaVersion:6,
     tasks:[],exams:[],notes:[],classes:[],grades:[],resources:[],events:[],inbox:[],
     syllabusUnits:[],topics:[],flashcards:[],questions:[],mockExams:[],projects:[],concepts:[],
@@ -694,14 +692,14 @@ function validateImport(d,strict,byteLength){
   if(!Array.isArray(d.meta.focusLog))d.meta.focusLog=[];
   if(!d.settings||typeof d.settings!=='object')d.settings=fresh().settings;
   if(!d.settings.pass)d.settings.pass=70;
-  d.settings=Object.assign({title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
+  d.settings=Object.assign({title:'UniSO',name:'',emoji:'✨',theme:'dark',font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
   if(!['sistema','redonda','serif','mono','condensada'].includes(d.settings.font))d.settings.font='sistema';
   if(!['es','en','pt','fr','de','it','nl','zh','ja'].includes(d.settings.language))d.settings.language='es';
   delete d.settings.endpoint;delete d.settings.endpointToken;
   /* Seguridad: la IA externa nunca llega encendida en datos importados/restaurados. */
   d.settings.aiExternal=false;
   if(d.settings.emoji==='🐆')d.settings.emoji='✨';
-  d.subjects.forEach(s=>{if(!s.emoji){const seed=seedSubjects.find(a=>a[0]===s.name);s.emoji=seed?seed[5]:'📚'}});
+  d.subjects.forEach(s=>{if(!s.emoji)s.emoji=subjectEmojiFor(s.name)});
   /* IDs seguros para onclick: cualquier ID raro (p. ej. de un archivo viejo) se regenera
      y las relaciones se remapean, para que ningún dato no confiable entre a un handler. */
   const remap={},seen=new Set();

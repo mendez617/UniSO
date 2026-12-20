@@ -126,7 +126,8 @@
 
 <dialog id="settingsDlg">
   <h3 style="margin:0" data-i18n="settings">Ajustes</h3><section class="set-section"><h4 data-i18n="appearance">Apariencia</h4>
-  <label data-i18n="nameMax">Nombre (máx. 10)</label><input id="setTitle" maxlength="10" placeholder="UAGro">
+  <label data-i18n="nameMax">Nombre (máx. 10)</label><input id="setTitle" maxlength="10" placeholder="UniSO">
+  <label>Tu nombre</label><input id="setName" maxlength="30" placeholder="Tu nombre">
   
   <div class="set-grid"><div><label data-i18n="mode">Modo</label><select id="setTheme"><option value="dark" data-i18n="dark">Oscuro</option><option value="light" data-i18n="light">Claro</option></select></div>
   <div><label data-i18n="font">Letra</label><select id="setFontSel"><option value="sistema" data-i18n="system">Sistema</option><option value="redonda" data-i18n="rounded">Redonda</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="condensada" data-i18n="condensed">Condensada</option></select></div></div>
@@ -153,7 +154,7 @@
   <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
   <details class="settings-advanced"><summary data-i18n="fileSync">Sincronización por archivo</summary><p class="meta" data-i18n="fileSyncHint">Opcional: iCloud Drive o Google Drive.</p>
   <p class="meta" id="netInfo"></p>
-  <label data-i18n="deviceName">Nombre de este dispositivo</label><input id="setSyncDevice" maxlength="40" placeholder="Mac de Luis" onchange="setSyncDevice(this.value)">
+  <label data-i18n="deviceName">Nombre de este dispositivo</label><input id="setSyncDevice" maxlength="40" placeholder="Mi dispositivo" onchange="setSyncDevice(this.value)">
   <p class="meta" id="syncInfo" role="status" aria-live="polite"></p>
   <div id="syncManualSteps"></div>
   <div class="row">

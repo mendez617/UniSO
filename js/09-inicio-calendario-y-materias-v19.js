@@ -58,7 +58,7 @@ function applyChrome(){
 }
 /* Ajustes: selector de temas + volver al original en un clic */
 function openSettings(){
-  $('setTitle').value=db.settings.title;$('setPass').value=db.settings.pass||70;
+  $('setTitle').value=db.settings.title;const _sn=$('setName');if(_sn)_sn.value=db.settings.name||'';$('setPass').value=db.settings.pass||70;
   $('setTheme').value=db.settings.theme||'dark';
   $('setFontSel').value=db.settings.font||'sistema';
   const _sl=$('setLanguage');if(_sl)_sl.value=db.settings.language||'es';
@@ -75,7 +75,8 @@ function openSettings(){
 function saveSettings(){
   const pass=Number($('setPass').value);
   if(!Number.isFinite(pass)||pass<0||pass>100)return alert('La calificación mínima debe estar entre 0 y 100.');
-  db.settings.title=$('setTitle').value.trim().replace(/\s+/g,' ').slice(0,10).trim()||'TecNm';
+  db.settings.title=$('setTitle').value.trim().replace(/\s+/g,' ').slice(0,10).trim()||'UniSO';
+  const _sn2=$('setName');if(_sn2)db.settings.name=_sn2.value.trim().replace(/\s+/g,' ').slice(0,30);
   db.settings.pass=pass;
   db.settings.theme=$('setTheme').value;
   db.settings.font=$('setFontSel').value;
@@ -139,7 +140,7 @@ function renderHome(){
   $('view').innerHTML=`
     <div class="page-head home-level">
       <div><span class="eyebrow">${esc(v19DateNatural(now))}</span>
-      <h1>${greet}, ${esc(db.settings.name)}</h1>
+      <h1>${greet}${db.settings.name?', '+esc(db.settings.name):''}</h1>
       <p class="page-sub">${m.overdue?m.overdue+' vencida(s) por atender · ':''}${m.pending} tarea(s) pendiente(s) · ${m.exams} examen(es) próximo(s)</p></div>
     </div>
     <form class="capture-bar home-level" onsubmit="event.preventDefault();captureInbox('dashCapture')">

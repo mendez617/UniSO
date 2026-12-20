@@ -58,7 +58,7 @@ function localAnswer(t,subjM){
   }
   return null;
 }
-const AI_SYSTEM=()=>'Eres el asistente escolar de un estudiante del TecNM. Responde en español claro y breve, útil para estudiar. No inventes fechas ni datos; si te falta información, dilo. Contexto de su escuela:\n'+schoolContext();
+const AI_SYSTEM=()=>'Eres el asistente escolar de un estudiante universitario. Responde en español claro y breve, útil para estudiar. No inventes fechas ni datos; si te falta información, dilo. Contexto de su escuela:\n'+schoolContext();
 function aiText(r){
   let c=r&&r.message?r.message.content:(r&&r.text!==undefined?r.text:r);
   if(Array.isArray(c))c=c.map(p=>typeof p==='string'?p:(p&&p.text)||'').join('');
@@ -96,7 +96,7 @@ async function pollinationsAI(text){
   const wait=45000-(Date.now()-lastFreeAIAt);
   if(wait>0)throw new Error('cooldown:'+Math.ceil(wait/1000));
   lastFreeAIAt=Date.now();
-  const prompt=('Eres el asistente escolar de un estudiante del TecNM. Responde en español claro y breve, útil para estudiar. No inventes fechas ni datos; si te falta información, dilo.\nContexto breve de su escuela:\n'+schoolContext().slice(0,1100)+'\n\nPregunta de Luis: '+text).slice(0,2600);
+  const prompt=('Eres el asistente escolar de un estudiante universitario. Responde en español claro y breve, útil para estudiar. No inventes fechas ni datos; si te falta información, dilo.\nContexto breve de su escuela:\n'+schoolContext().slice(0,1100)+'\n\nPregunta del estudiante: '+text).slice(0,2600);
   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),25000);
   let r,body='';
   try{
@@ -149,7 +149,7 @@ function askAdvanced(){
   bot('IA avanzada activada para tu siguiente pregunta: usa Gemini 2.5 Flash vía Puter y puede pedirte una cuenta gratuita (sin clave ni pago). Escribe tu pregunta; si no quieres, pregunta normal y uso la IA gratis sin registro.');
   inp.focus();
 }
-/* Cadena: Pollinations gratis sin registro (principal, 1/45s) -> Kilo gratis sin registro -> local. Puter solo si Luis toca «IA avanzada». */
+/* Cadena: Pollinations gratis sin registro (principal, 1/45s) -> Kilo gratis sin registro -> local. Puter solo si el usuario toca «IA avanzada». */
 async function freeAI(text,advanced){
   if(freeAIBusy){bot('Espera a que termine la respuesta anterior, porfa.');return true}
   freeAIBusy=true;
@@ -283,7 +283,7 @@ function mascotTips(){
   if(pend.length&&!over.length&&!dueToday.length&&!dueTomorrow.length)tips.push('Tu próxima entrega es «'+pend[0].name+'» de '+subName(pend[0].subjectId)+' ('+when(pend[0].date)+'). Divídela en pasos con su checklist y avanza uno hoy.');
   if(exams.length&&daysUntil(exams[0].date)!==null&&daysUntil(exams[0].date)>2)tips.push('Próximo examen: '+subName(exams[0].subjectId)+' '+when(exams[0].date)+'. Un repaso corto diario gana contra el desvelo de la víspera.');
   if(a!==null)tips.push('Tu promedio va en '+a.toFixed(1)+(a>=(db.settings.pass||70)?': vas bien. Sigue así unidad por unidad.':': revisa tus unidades en Calificaciones para ver qué te falta.'));
-  if(hour<6)tips.push('Es de madrugada, Luis. Dormir también es estudiar: tu cerebro ordena lo aprendido mientras duermes.');
+  if(hour<6)tips.push('Es de madrugada. Dormir también es estudiar: tu cerebro ordena lo aprendido mientras duermes.');
   else if(hour<12)tips.push('Buenos días. Elige UNA tarea importante para hoy y termínala antes de abrir redes; yo vigilo tu órbita.');
   else if(hour<19)tips.push('Tarde de avance: un bloque de 25 minutos sin celular vale más que una hora a medias.');
   else if(hour<23)tips.push('Cierre del día: deja lista la mochila y revisa tu horario de mañana. Tu yo de mañana te lo agradece.');

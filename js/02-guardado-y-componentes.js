@@ -166,7 +166,7 @@ function setFont(v){
 function applyChromeV18(){
   document.body.classList.toggle('light',db.settings.theme==='light');
   document.body.dataset.font=db.settings.font||'sistema';
-  const title=(db.settings.title||'TecNm').slice(0,10);
+  const title=(db.settings.title||'UniSO').slice(0,10);
   $('appTitle').textContent=title;
   $('drawerTitle').textContent=title;
   document.title='UniSO · '+title;

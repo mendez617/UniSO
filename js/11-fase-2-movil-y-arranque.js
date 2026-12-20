@@ -355,9 +355,9 @@ function welcomeSetLanguage(lang){setLanguage(lang)}
 const WELCOME_KEY='uniso-bienvenida-v1';
 const WELCOME_STEPS=[
  {icon:'✦',title:'Bienvenido a UniSO',body:'Todo tu semestre en un solo lugar, sin mezclarlo con los demás.',
-  points:['Semestres separados, siempre','Funciona en tu equipo, sin cuenta']},
- {icon:'▦',title:'Materias y horario',body:'Cada materia guarda solo lo suyo.',
-  points:['Tareas, exámenes y apuntes','Calificaciones por unidad y recursos','Horario semanal en Inicio']},
+  points:['Empiezas vacío: sin datos de nadie','Semestres separados, siempre','Funciona en tu equipo, sin cuenta']},
+ {icon:'▦',title:'Materias y horario',body:'Agrega tus materias y cada una guarda solo lo suyo.',
+  points:['En Inicio: «Activar semestre» → + Agregar materia','Tareas, exámenes y apuntes por materia','Luego carga tu horario semanal']},
  {icon:'✎',title:'Captura rápida y Bandeja',body:'Escribe como hablas y UniSO lo ordena.',
   points:['«Entregar reporte de POO mañana»','Sin fecha va a Bandeja, no se pierde']},
  {icon:'▤',title:'Calendario y Estudio',body:'Lo que viene y cómo prepararte, de un vistazo.',

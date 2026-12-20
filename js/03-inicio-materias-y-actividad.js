@@ -266,7 +266,7 @@ function compResumenHtml(s){
     <div class="card-box">
       <strong>Cómo se libera en el ITCh</strong>
       <ol style="margin:8px 0 0;padding-left:20px;font-size:14px">
-        <li>Revisa convocatorias al inicio del semestre (portal y Facebook del TecNM Campus Chilpancingo).</li>
+        <li>Revisa convocatorias al inicio del semestre en el portal y redes oficiales de tu escuela.</li>
         <li>Inscríbete en Extraescolares, tu Coordinación de Carrera o el Centro de Información, según el tipo.</li>
         <li>Al terminar, guarda tu constancia de liberación con nivel de desempeño.</li>
         <li>Verifica en tu kárdex cuántos créditos ya tienes liberados.</li>
@@ -336,7 +336,7 @@ function compAvisosHtml(s){
   const c=compOf(s);
   return `
     <div class="card-box" style="margin-bottom:14px"><strong>Dónde salen las convocatorias</strong>
-      <p class="meta" style="margin:6px 0 0">Portal del TecNM Campus Chilpancingo y su Facebook oficial, al inicio de cada semestre. Extraescolares abre deportivas, culturales y cívicas; el Club de Lectura lo gestiona el Centro de Información. Guarda aquí cada aviso que te interese con su fecha.</p></div>
+      <p class="meta" style="margin:6px 0 0">Portal y redes oficiales de tu escuela, al inicio de cada semestre. Suelen abrirse actividades deportivas, culturales y cívicas. Guarda aquí cada aviso que te interese con su fecha.</p></div>
     <div class="form-bar">
       <input id="avisoTitle" placeholder="Convocatoria / aviso" style="flex:1;min-width:200px">
       <input id="avisoDate" type="date" aria-label="Fecha límite">

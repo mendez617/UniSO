@@ -56,8 +56,8 @@ const SYNC_STATE_KEY=KEY+'-sync-state',SYNC_DEVICE_KEY=KEY+'-sync-device';
 let syncState={status:'sin-vincular',revision:0,hash:'',device:'',savedAt:'',fileName:'',pending:false};
 try{const s=JSON.parse(localStorage.getItem(SYNC_STATE_KEY));if(s&&typeof s==='object')syncState=Object.assign(syncState,s)}catch(e){}
 let _syncBusy=false,_syncDlgOpen=false,_syncDismissedHash='',_syncLastCheck=0,_syncToastAt=0;
-const syncDeviceLabel=()=>{try{return (localStorage.getItem(SYNC_DEVICE_KEY)||'Mac de Luis').slice(0,40)}catch(e){return 'Mac de Luis'}};
-function setSyncDevice(v){try{localStorage.setItem(SYNC_DEVICE_KEY,String(v||'').trim().slice(0,40)||'Mac de Luis')}catch(e){}renderSyncState()}
+const syncDeviceLabel=()=>{try{return (localStorage.getItem(SYNC_DEVICE_KEY)||'Mi dispositivo').slice(0,40)}catch(e){return 'Mi dispositivo'}};
+function setSyncDevice(v){try{localStorage.setItem(SYNC_DEVICE_KEY,String(v||'').trim().slice(0,40)||'Mi dispositivo')}catch(e){}renderSyncState()}
 const syncLocalHash=()=>UniPure.syncDataHash(db);
 const syncSupported=()=>!!(window.showSaveFilePicker&&window.showOpenFilePicker);
 function persistSyncState(){try{localStorage.setItem(SYNC_STATE_KEY,JSON.stringify(syncState))}catch(e){}}
@@ -228,7 +228,7 @@ async function linkFile(){
     const h=await showSaveFilePicker({suggestedName:'uniso-sincronizacion.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});
     linkedHandle=h;linkedName=h.name;await idbHandle('put',h);
     _syncDismissedHash='';await syncNow(true,true);
-  }catch(e){/* cancelado por Luis: sin ruido */}
+  }catch(e){/* cancelado por el usuario: sin ruido */}
 }
 async function openLinked(){
   if(!syncSupported()){v25Toast('Safari no permite vincular archivos. Usa «Importar archivo de sincronización».');return}
@@ -308,7 +308,7 @@ function portableCopy(){
     '/*__PORTABLE_STATE__*/'+payload+'/*__PORTABLE_END__*/');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-  a.download='TecNm_Luis_portatil.html';a.click();
+  a.download='UniSO_portatil.html';a.click();
 }
 
 function summaryText(){
