@@ -423,3 +423,14 @@ main{padding-bottom:150px}
   .brand-title{font-size:27px}
   .burger{width:42px;height:42px;min-height:42px}
 }
+
+/* Tarjetas de Inicio un pelín más chicas, solo eso. */
+.home-metrics .stat{padding:16px 18px}
+.home-metrics .stat b{font-size:29px}
+.home-grid .dash-card{padding:16px 18px}
+.home-grid .dash-card h2{font-size:15.5px}
+.home-now{padding:16px 18px}
+@media(max-width:760px){
+  .home-metrics .stat,.home-grid .dash-card,.home-now{padding:15px 16px}
+  .home-metrics .stat b{font-size:26px}
+}
