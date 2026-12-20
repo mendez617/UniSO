@@ -133,7 +133,7 @@ function noteFormat(kind){
   if(kind.startsWith('color:'))return noteCmd('foreColor',NOTE_COLORS[kind.slice(6)]);
   if(kind.startsWith('align:'))return noteCmd({left:'justifyLeft',center:'justifyCenter',right:'justifyRight',justify:'justifyFull'}[kind.slice(6)]);
   if(kind.startsWith('block:'))return noteCmd('formatBlock',kind.slice(6));
-  if(kind==='checklist')return noteInsertText('☐ ');
+  if(kind==='checklist')return noteInsertChecklist();
   if(kind==='divider')return noteCmd('insertHTML','<hr><p><br></p>');
   if(kind==='link'){
     const url=prompt('Pega el enlace (https://…):');if(!url)return;
@@ -145,6 +145,22 @@ function noteFormat(kind){
 function noteInsertText(t){
   const el=noteActiveEditor();if(!el)return;el.focus();
   document.execCommand('insertText',false,t);noteRichSync(el);
+}
+function noteCheckHtml(done,text){
+  return '<p class="sheet-check" data-check="'+(done?'1':'0')+'"><span class="sheet-check-box" contenteditable="false" role="checkbox" aria-checked="'+(done?'true':'false')+'" tabindex="0" title="Marcar tarea" onclick="noteToggleCheck(event,this)" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();noteToggleCheck(event,this)}">'+(done?'☑':'☐')+'</span> <span class="sheet-check-text">'+noteInlineHtml(text||'')+'</span></p>';
+}
+function noteInsertChecklist(){
+  const el=noteActiveEditor();if(!el)return;el.focus();
+  document.execCommand('insertHTML',false,noteCheckHtml(false,'')+'<p><br></p>');
+  noteRichSync(el);
+}
+function noteToggleCheck(e,box){
+  e.preventDefault();e.stopPropagation();
+  const row=box.closest('.sheet-check');if(!row)return;
+  const done=row.dataset.check!=='1';
+  row.dataset.check=done?'1':'0';box.textContent=done?'☑':'☐';
+  box.setAttribute('aria-checked',done?'true':'false');
+  const editor=row.closest('.sheet-rich');if(editor)noteRichSync(editor);
 }
 function notePaste(e){
   e.preventDefault();
@@ -202,9 +218,17 @@ function noteSerializeNode(node){
   if(tag==='UL'||tag==='OL')return inner;
   if(/^H[1-6]$/.test(tag))return '#'.repeat(Math.min(3,+tag[1]))+' '+inner.replace(/\n/g,' ')+'\n';
   if(tag==='P'||tag==='DIV'||tag==='BLOCKQUOTE'){
-    const align=node.style&&node.style.textAlign;
+    if(node.classList&&node.classList.contains('sheet-check')){
+      const textEl=node.querySelector('.sheet-check-text');
+      const text=(textEl?[...textEl.childNodes].map(noteSerializeNode).join(''):inner)
+        .replace(/^[☐☑\s]+/,'').replace(/\n+$/,'');
+      return (node.dataset.check==='1'?'☑ ':'☐ ')+text+'\n';
+    }
+    if(node.classList&&node.classList.contains('sheet-check-box'))return '';
+    const rawAlign=(node.style&&node.style.textAlign)||node.getAttribute('align')||'';
+    const align=String(rawAlign).toLowerCase().replace('-webkit-','');
     const body=inner.replace(/\n+$/,'');
-    if(align&&align!=='left'&&body.trim())return '[align='+align+']\n'+body+'\n[/align]\n';
+    if(['center','right','justify'].includes(align)&&body.trim())return '[align='+align+']\n'+body+'\n[/align]\n';
     return body+'\n';
   }
   return inner;
@@ -236,26 +260,42 @@ function noteWordCount(id){
 function noteInlineHtml(text){
   let h=esc(text||'');
   h=h.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  h=h.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1');
+  h=h.replace(/\[([^\]]+)\]\((?:[^()]|\([^)]*\))*\)/g,'$1');
   h=h.replace(/\[color=(rojo|azul|verde|morado|naranja|rosa)\]([\s\S]*?)\[\/color\]/g,(m,c,t)=>'<span style="color:'+NOTE_COLORS[c]+'">'+t+'</span>');
   h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
   h=h.replace(/__([^_]+)__/g,'<u>$1</u>');
   h=h.replace(/~~([^~]+)~~/g,'<s>$1</s>');
   h=h.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
   h=h.replace(/==([^=]+)==/g,'<mark>$1</mark>');
+  /* Ninguna marca interna debe verse, aunque venga incompleta o repetida. */
+  h=h.replace(/\[\/?(?:color|align)(?:=[^\]]*)?\]/g,'');
   return h;
 }
 function noteTextHtml(text){
-  const src=String(text||'');
-  const aligned=src.match(/^\[align=(center|right|justify)\]\n([\s\S]*?)\n\[\/align\]$/);
-  if(aligned)return '<div style="text-align:'+aligned[1]+'">'+noteTextHtml(aligned[2])+'</div>';
+  let src=String(text||'').replace(/\r\n?/g,'\n');
+  /* Alineación: puede venir repetida por párrafo (Safari/Word), no solo
+     envolviendo todo el apunte. Se convierte a div real y jamás se muestra. */
+  let alignedHtml='';
+  const alignRe=/\[align=(center|right|justify)\]\s*\n?([\s\S]*?)\n?\s*\[\/align\]/g;
+  let last=0,m;
+  while((m=alignRe.exec(src))){
+    alignedHtml+=noteTextHtml(src.slice(last,m.index));
+    alignedHtml+='<div class="sheet-aligned" style="text-align:'+m[1]+'">'+noteTextHtml(m[2])+'</div>';
+    last=alignRe.lastIndex;
+  }
+  if(last){
+    alignedHtml+=noteTextHtml(src.slice(last));
+    return alignedHtml;
+  }
+  /* Marcas sueltas/incompletas de versiones anteriores: fuera de la vista. */
+  src=src.replace(/\[\/?align(?:=[^\]]*)?\]/g,'');
   const lines=src.split('\n');let html='',list=null;
   const close=()=>{if(list){html+='</'+list+'>';list=null}};
   for(const line of lines){
     const ul=line.match(/^\s*[•\-]\s+(.*)$/),ol=line.match(/^\s*\d+\.\s+(.*)$/),h=line.match(/^(#{1,3})\s+(.*)$/);
-    const check=line.match(/^\s*(☐|☑)\s+(.*)$/);
+    const check=line.match(/^\s*(☐|☑)(?:\s*[☐☑])*\s*(.*)$/);
     if(/^\s*---\s*$/.test(line)){close();html+='<hr class="sheet-hr">';continue}
-    if(check){close();html+='<p class="sheet-check">'+check[1]+' '+noteInlineHtml(check[2])+'</p>';continue}
+    if(check){close();html+=noteCheckHtml(check[1]==='☑',check[2]);continue}
     if(ul){if(list!=='ul'){close();html+='<ul>';list='ul'}html+='<li>'+noteInlineHtml(ul[1])+'</li>';continue}
     if(ol){if(list!=='ol'){close();html+='<ol>';list='ol'}html+='<li>'+noteInlineHtml(ol[1])+'</li>';continue}
     close();
@@ -384,6 +424,7 @@ function noteDocumentView(n,s){
     </div>
 
     <div class="sheet-toolbar" role="toolbar" aria-label="Formato del apunte">
+      <div class="sheet-row sheet-row-format">
       ${tb('↩','Deshacer',"noteCmd('undo')")}
       ${tb('↪','Rehacer',"noteCmd('redo')")}
       <span class="sheet-sep"></span>
@@ -417,7 +458,8 @@ function noteDocumentView(n,s){
         <summary class="sheet-tool" title="Pegatinas" aria-label="Pegatinas">☺</summary>
         <div class="sheet-sticker-panel">${['⭐','📌','💡','✅','❗','❓','🔥','🎯','📚','🧠','✏️','🌸','🐾','💜','🩵','🍀'].map(e=>`<button type="button" class="sheet-tool" onmousedown="event.preventDefault()" onclick="noteInsertText('${e} ')">${e}</button>`).join('')}</div>
       </details>
-      <span class="sheet-sep"></span>
+      </div>
+      <div class="sheet-row sheet-row-sheet">
       ${sel('Hoja','width',[[680,'Estrecha'],[794,'A4'],[816,'Carta'],[900,'Ancha'],[1050,'Extra ancha']])}
       ${sel('Papel','paper',[['blanco','Blanco'],['lineas','Líneas'],['cuadricula','Cuadrícula'],['puntos','Puntos']])}
       ${sel('Color de hoja','tint',[['blanco','Blanco'],['crema','Crema'],['rosa','Rosa'],['celeste','Celeste'],['menta','Menta'],['oscuro','Oscuro']])}
@@ -432,6 +474,7 @@ function noteDocumentView(n,s){
       <span class="sheet-ctl"><span>Tamaño</span>
         <button type="button" class="sheet-tool" title="Letra más chica" onclick="noteSheetStep('${n.id}','font',-1)">A−</button>
         <button type="button" class="sheet-tool" title="Letra más grande" onclick="noteSheetStep('${n.id}','font',1)">A+</button></span>
+      </div>
     </div>
 
     <div class="sheet-scroll">

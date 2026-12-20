@@ -11,3 +11,6 @@ Pegatinas,editor,could,yes,partial,emoji propios no assets
 Codigo nota repaso,editor,must,yes,yes,bloques UniSO
 Audio,editor,could,yes,skip,decision previa
 Navegador dividido,editor,could,yes,skip,decision previa
+Alineacion repetida sin marcas,editor,must,yes,yes,fix captura 2026-12-20
+Tareas checkbox real,editor,must,yes,yes,clic y teclado
+Ribbon dos filas sin desborde,editor,must,yes,yes,escritorio y movil

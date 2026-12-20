@@ -525,8 +525,17 @@ table.sched td.sched-block .sched-class{margin:0}
 @media(prefers-reduced-motion:reduce){.sheet-toolbar{backdrop-filter:none}}
 
 /* ===== Hoja WYSIWYG (Word/FreeNotes) ===== */
-.sheet-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
-.sheet-toolbar>*{flex:0 0 auto}
+.sheet-toolbar{flex-direction:column;align-items:stretch;flex-wrap:nowrap;overflow:visible;max-width:100%;box-sizing:border-box}
+.sheet-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;box-sizing:border-box}
+.sheet-row-sheet{border-top:1px solid var(--border);padding-top:8px;margin-top:2px}
+.sheet-row>*{flex:0 1 auto}
+.sheet-ctl select{max-width:150px}
+.sheet-check{display:flex;align-items:flex-start;gap:.45em;margin:.35em 0}
+.sheet-check-box{flex:0 0 auto;cursor:pointer;user-select:none;line-height:inherit}
+.sheet-check-box:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+.sheet-check[data-check="1"] .sheet-check-text{text-decoration:line-through;opacity:.65}
+.sheet-aligned{text-align:inherit}
+.sheet-aligned>p{margin:.55em 0}
 .sheet-rich{outline:none;min-height:2.2em;line-height:var(--sheet-leading,1.75);overflow-wrap:anywhere;caret-color:var(--brand)}
 .sheet-rich p{margin:.55em 0}
 .sheet-rich ul,.sheet-rich ol{margin:.5em 0 .5em 1.4em}
@@ -557,6 +566,11 @@ table.sched td.sched-block .sched-class{margin:0}
 .sheet-draw-panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;max-width:96vw;box-shadow:var(--card-shadow)}
 .sheet-draw-canvas{display:block;max-width:100%;background:#fff;border:1px solid var(--border);border-radius:12px;touch-action:none;cursor:crosshair}
 @media(max-width:640px){
-  .sheet-toolbar{margin-left:-4px;margin-right:-4px}
+  .sheet-toolbar{margin-left:0;margin-right:0;padding:7px}
+  .sheet-row{gap:3px}
+  .sheet-ctl{gap:4px;font-size:12px}
+  .sheet-ctl select{max-width:118px;min-height:38px}
+  .sheet-ctl input[type=range]{width:70px}
+  .sheet-sticker-panel{left:auto;right:0}
   .sheet-draw{padding:8px}
 }
