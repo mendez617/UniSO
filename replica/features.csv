@@ -1,0 +1,13 @@
+feature,area,priority,original,clone,notes
+Hoja grande ajustable,editor,must,yes,yes,ancho/zoom/tamaños
+Papel lineas cuadricula puntos,editor,must,yes,yes,
+Color de hoja y tipografia,editor,should,yes,yes,
+Edicion directa sin marcas,editor,must,yes,yes,WYSIWYG contenteditable
+Formato sobre seleccion,editor,must,yes,yes,B/I/U/S/resaltado/color
+Listas y alineacion,editor,must,yes,yes,
+Imagenes,editor,must,yes,yes,
+Dibujo a mano,editor,should,yes,yes,canvas -> imagen
+Pegatinas,editor,could,yes,partial,emoji propios no assets
+Codigo nota repaso,editor,must,yes,yes,bloques UniSO
+Audio,editor,could,yes,skip,decision previa
+Navegador dividido,editor,could,yes,skip,decision previa
