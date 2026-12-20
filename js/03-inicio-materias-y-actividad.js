@@ -109,7 +109,7 @@ function renderSubjectV18(){
       <div class="form-bar">
         <input id="tName" placeholder="Nueva tarea…" onkeydown="if(event.key==='Enter')addTask('${s.id}')">
         <input id="tDate" type="date">
-        <select id="tPri"><option>Alta</option><option selected>Media</option><option>Baja</option></select>
+        <select id="tPri"><option value="Alta">Alta</option><option value="Media" selected>Media</option><option value="Baja">Baja</option></select>
         <button class="primary" onclick="addTask('${s.id}')">Agregar</button>
       </div>
       <div class="filter-bar">
@@ -174,7 +174,7 @@ function renderSubjectV18(){
   if(view.tab==='horario'){
     body=`
       <div class="form-bar">
-        <select id="hDay-v18">${['Lunes','Martes','Miércoles','Jueves','Viernes'].map(d=>`<option>${d}</option>`).join('')}</select>
+        <select id="hDay-v18">${['Lunes','Martes','Miércoles','Jueves','Viernes'].map(d=>`<option value="${d}">${d}</option>`).join('')}</select>
         <input id="hStart-v18" type="time">
         <input id="hEnd-v18" type="time">
         <input id="hRoom-v18" placeholder="Salón">
@@ -280,9 +280,9 @@ function compActividadHtml(s){
       <div class="f4-two">
         <div><label class="meta" for="compType">Tipo de actividad</label>
           <select id="compType" style="width:100%"><option value="">Elige el tipo…</option>
-          ${COMP_TYPES.map(t=>`<option ${t===c.type?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+          ${COMP_TYPES.map(t=>`<option value="${esc(t)}" ${t===c.type?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
         <div><label class="meta" for="compState">Estado</label>
-          <select id="compState" style="width:100%">${['Pendiente','Cursando','Terminada'].map(x=>`<option ${x===s.state?'selected':''}>${x}</option>`).join('')}</select></div>
+          <select id="compState" style="width:100%">${['Pendiente','Cursando','Terminada'].map(x=>`<option value="${x}" ${x===s.state?'selected':''}>${x}</option>`).join('')}</select></div>
         <div><label class="meta" for="compHours">Horas acumuladas</label>
           <input id="compHours" type="number" min="0" step="any" value="${esc(c.hours)}" style="width:100%"></div>
         <div><label class="meta" for="compCredits">Créditos liberados</label>

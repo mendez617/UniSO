@@ -125,7 +125,7 @@ async function restoreBackup(idx){
   let restored;
   try{restored=validateImport(JSON.parse(JSON.stringify(b.data)))}
   catch(e){v25Toast('Ese respaldo no es válido; tus datos no se modificaron.');return}
-  const when=new Date(b.at).toLocaleString('es-MX');
+  const when=new Date(b.at).toLocaleString(appLocale());
   const ok=await v25Confirm('Restaurar respaldo','Restaurar el respaldo del '+when+' ('+b.reason+') reemplazará tus datos actuales. Antes guardaré una copia de lo actual.','Restaurar');
   if(!ok)return;
   const backed=await pushBackupAsync('antes de restaurar');
@@ -147,7 +147,7 @@ function renderBackupHistory(){
   const el=$('backupHistory');if(!el)return;
   const list=listBackups();
   el.innerHTML=list.length?list.map((b,i)=>`<div class="backup-row">
-      <span>${esc(new Date(b.at).toLocaleString('es-MX'))} · ${esc(b.reason)} · ${Math.max(1,Math.round(JSON.stringify(b.data||{}).length/1024))} KB</span>
+      <span>${esc(new Date(b.at).toLocaleString(appLocale()))} · ${esc(b.reason)} · ${Math.max(1,Math.round(JSON.stringify(b.data||{}).length/1024))} KB</span>
       <span class="row" style="gap:4px"><button class="small" onclick="restoreBackup(${i})">Restaurar</button>
       <button class="small danger" onclick="deleteBackup(${i})">Borrar</button></span>
     </div>`).join('')
@@ -339,7 +339,7 @@ function renderInbox(){
     <div class="item-list">
       ${list.length?list.map(i=>`<div class="item"><div style="flex:1;min-width:0">
         <strong style="overflow-wrap:anywhere">${esc(i.text)}</strong>
-        <div class="meta">${esc(new Date(i.createdAt).toLocaleString('es-MX'))}${i.parsedType?' · tipo detectado: '+esc(i.parsedType):''}</div>
+        <div class="meta">${esc(new Date(i.createdAt).toLocaleString(appLocale()))}${i.parsedType?' · tipo detectado: '+esc(i.parsedType):''}</div>
         <div class="row" style="margin-top:8px">
           <button class="small" onclick="convertInbox('${i.id}','tasks')">→ Tarea</button>
           <button class="small" onclick="convertInbox('${i.id}','exams')">→ Examen</button>

@@ -61,7 +61,7 @@ function setSyncDevice(v){try{localStorage.setItem(SYNC_DEVICE_KEY,String(v||'')
 const syncLocalHash=()=>UniPure.syncDataHash(db);
 const syncSupported=()=>!!(window.showSaveFilePicker&&window.showOpenFilePicker);
 function persistSyncState(){try{localStorage.setItem(SYNC_STATE_KEY,JSON.stringify(syncState))}catch(e){}}
-function syncTime(iso){try{return new Date(iso).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function syncTime(iso){try{return new Date(iso).toLocaleTimeString(appLocale(),{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function renderSyncState(){
   const info=$('syncInfo'),badge=$('syncBadge'),relink=$('syncRelinkBtn'),dev=$('setSyncDevice'),steps=$('syncManualSteps');
   if(dev&&document.activeElement!==dev)dev.value=syncDeviceLabel();
@@ -153,8 +153,8 @@ async function applySyncFile(env,reason){
 }
 async function resolveSyncConflict(env,title){
   if(_syncDlgOpen)return 'cancel';
-  const body='Esta Mac: '+syncCounts(db)+' · guardado local '+(db.meta&&db.meta.updatedAt?new Date(db.meta.updatedAt).toLocaleString('es-MX'):'—')+
-    '\nArchivo «'+(linkedName||syncState.fileName||'sincronización')+'»: '+syncCounts(env.data)+' · revisión '+env.revision+' · '+(env.savedAt?new Date(env.savedAt).toLocaleString('es-MX'):'sin fecha')+' · '+env.device+
+  const body='Esta Mac: '+syncCounts(db)+' · guardado local '+(db.meta&&db.meta.updatedAt?new Date(db.meta.updatedAt).toLocaleString(appLocale()):'—')+
+    '\nArchivo «'+(linkedName||syncState.fileName||'sincronización')+'»: '+syncCounts(env.data)+' · revisión '+env.revision+' · '+(env.savedAt?new Date(env.savedAt).toLocaleString(appLocale()):'sin fecha')+' · '+env.device+
     '\n\nAntes de aplicar tu elección, la versión descartada se guarda en el historial de respaldos. Nada se pierde sin que tú elijas.';
   const choice=await syncChoice(title||'Conflicto de sincronización',body);
   if(choice==='file')return (await applySyncFile(env))?'file':'cancel';
@@ -200,7 +200,7 @@ async function syncNow(manual,firstLink){
     if(decision==='load'){
       if(env.hash===_syncDismissedHash&&!manual){setSyncStatus('conflicto',{pending:true});return}
       const ok=await v25Confirm('Hay una versión más nueva en el archivo',
-        'El archivo «'+linkedName+'» cambió en '+env.device+' ('+(env.savedAt?new Date(env.savedAt).toLocaleString('es-MX'):'sin fecha')+', revisión '+env.revision+': '+syncCounts(env.data)+'). No tienes cambios locales sin sincronizar. ¿Cargar lo nuevo? Antes guardaré una copia de lo actual.','Cargar lo nuevo');
+        'El archivo «'+linkedName+'» cambió en '+env.device+' ('+(env.savedAt?new Date(env.savedAt).toLocaleString(appLocale()):'sin fecha')+', revisión '+env.revision+': '+syncCounts(env.data)+'). No tienes cambios locales sin sincronizar. ¿Cargar lo nuevo? Antes guardaré una copia de lo actual.','Cargar lo nuevo');
       if(ok)await applySyncFile(env);
       else{_syncDismissedHash=env.hash;setSyncStatus('conflicto',{pending:true})}
       return;
@@ -351,7 +351,7 @@ function pomoHistoryHtml(){
     +(pomo.status==='running'?' Sesión en curso.':pomo.status==='paused'?' Sesión en pausa.':'');
   const hist=$('focusHistory');
   if(hist)hist.innerHTML=log.length?'<strong style="font-size:13px">Historial reciente</strong>'+log.map(x=>
-    `<div class="backup-row"><span>${esc(x.label||'Estudio')}</span><span class="meta">${esc(x.minutes)} min · ${esc(new Date(x.date).toLocaleString('es-MX'))}</span></div>`).join('')
+    `<div class="backup-row"><span>${esc(x.label||'Estudio')}</span><span class="meta">${esc(x.minutes)} min · ${esc(new Date(x.date).toLocaleString(appLocale()))}</span></div>`).join('')
     :'<p class="meta">Sin sesiones registradas todavía.</p>';
 }
 function openFocus(label){

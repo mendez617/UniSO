@@ -213,83 +213,137 @@ v23ApplyHash();
 
 
 
-/* Idioma ES/EN: guía, ajustes y UI principal. Aditivo en settings.language. */
-const I18N={
-es:{home:'Inicio',subjects:'Materias',calendar:'Calendario',study:'Estudio',inbox:'Bandeja',searchK:'Buscar ⌘K',search:'Buscar',
-semesters:'Semestres',addSemester:'+ Semestre',rename:'Renombrar',deleteSemester:'Eliminar semestre actual',explore:'Explorar',
-inboxFull:'Bandeja de entrada',projects:'Proyectos',analytics:'Analíticas',knowledge:'Base de conocimiento',tools:'Herramientas útiles',
-pomodoro:'Temporizador Pomodoro',undo:'Deshacer último cambio',share:'Compartir resumen',welcomeGuide:'Guía de bienvenida',
-moreSettings:'Más ajustes',settings:'Ajustes',appearance:'Apariencia',nameMax:'Nombre (máx. 10)',mode:'Modo',dark:'Oscuro',light:'Claro',
-font:'Letra',system:'Sistema',rounded:'Redonda',condensed:'Condensada',color:'Color',language:'Idioma',school:'Escuela',
-passGrade:'Calificación mínima para aprobar',importWarn:'Importar reemplaza tus datos; antes se guarda una copia.',
-downloadBackup:'Descargar respaldo (.json)',importBackup:'Importar respaldo',fileSync:'Sincronización por archivo',
-fileSyncHint:'Opcional: iCloud Drive o Google Drive.',deviceName:'Nombre de este dispositivo',backupHistory:'Historial de respaldos',
-assistant:'Asistente',spaceIntegrity:'Espacio e integridad',readOnly:'Solo lectura.',saveSettings:'Guardar ajustes',close:'Cerrar',
-openMenu:'Abrir menú',goHome:'Ir a Inicio',skip:'Saltar',back:'Atrás',next:'Siguiente',start:'Empezar',step:'Paso',of:'de'},
-en:{home:'Home',subjects:'Subjects',calendar:'Calendar',study:'Study',inbox:'Inbox',searchK:'Search ⌘K',search:'Search',
-semesters:'Semesters',addSemester:'+ Semester',rename:'Rename',deleteSemester:'Delete current semester',explore:'Explore',
-inboxFull:'Inbox',projects:'Projects',analytics:'Analytics',knowledge:'Knowledge base',tools:'Useful tools',
-pomodoro:'Pomodoro timer',undo:'Undo last change',share:'Share summary',welcomeGuide:'Welcome guide',
-moreSettings:'More settings',settings:'Settings',appearance:'Appearance',nameMax:'Name (max. 10)',mode:'Mode',dark:'Dark',light:'Light',
-font:'Font',system:'System',rounded:'Rounded',condensed:'Condensed',color:'Color',language:'Language',school:'School',
-passGrade:'Minimum passing grade',importWarn:'Importing replaces your data; a copy is saved first.',
-downloadBackup:'Download backup (.json)',importBackup:'Import backup',fileSync:'File sync',
-fileSyncHint:'Optional: iCloud Drive or Google Drive.',deviceName:'This device name',backupHistory:'Backup history',
-assistant:'Assistant',spaceIntegrity:'Space & integrity',readOnly:'Read only.',saveSettings:'Save settings',close:'Close',
-openMenu:'Open menu',goHome:'Go to Home',skip:'Skip',back:'Back',next:'Next',start:'Get started',step:'Step',of:'of'}};
-/* Frases exactas de la UI principal dinámica (Inicio y secciones). */
-const I18N_PHRASES={
-'Buenos días':'Good morning','Buenas tardes':'Good afternoon','Buenas noches':'Good evening',
-'Guardar':'Save','Ahora':'Now','Sin clases próximas':'No upcoming classes','Enfoque · Pomodoro':'Focus · Pomodoro',
-'Materias':'Subjects','Tareas pendientes':'Pending tasks','Exámenes próximos':'Upcoming exams','Promedio':'Average',
-'Agenda de hoy':'Today\u2019s agenda','Nada programado hoy.':'Nothing scheduled today.','Ver calendario →':'View calendar →',
-'Próximas entregas y exámenes':'Upcoming assignments & exams','Nada programado con fecha.':'Nothing scheduled with a date.',
-'Progreso':'Progress','Créditos':'Credits','Tareas completadas':'Completed tasks','Horario semanal':'Weekly schedule',
-'Calendario →':'Calendar →','Activar semestre':'Activate semester','Recordarme después':'Remind me later',
-'Ir a cargar horario':'Load schedule','Ir a materias':'Go to subjects','Cargar horario':'Load schedule',
-'Inicio':'Home','Calendario':'Calendar','Estudio':'Study','Bandeja':'Inbox','Proyectos':'Projects','Analíticas':'Analytics',
-'Base de conocimiento':'Knowledge base','Buscar':'Search','Cerrar':'Close','Cancelar':'Cancel','Eliminar':'Delete','Editar':'Edit',
-'Sin clases':'No classes','Hoy':'Today','Próximo':'Upcoming','Filtros':'Filters','Clases':'Classes','Tareas':'Tasks',
-'Exámenes':'Exams','Institucional':'Institutional','Captura rápida: entregar reporte de POO mañana':'Quick capture: submit OOP report tomorrow'};
-function appLanguage(){return db&&db.settings&&db.settings.language==='en'?'en':'es'}
-function t(key){const d=I18N[appLanguage()];return (d&&d[key])||I18N.es[key]||key}
-function translateViewPhrases(){
-  const viewEl=$('view');if(!viewEl||appLanguage()!=='en'||typeof document==='undefined')return;
-  const walker=document.createTreeWalker(viewEl,NodeFilter.SHOW_TEXT);
+/* Idiomas: ES/EN/PT/FR/DE/IT/NL/ZH/JA en TODA la app.
+   Diccionarios en js/11-idiomas.js (frase en español -> traducción).
+   Solo cambia lo que se ve: los datos guardados no se tocan. */
+const LANGS=[['es','Español','es-MX'],['en','English','en-US'],['pt','Português','pt-BR'],
+['fr','Français','fr-FR'],['de','Deutsch','de-DE'],['it','Italiano','it-IT'],
+['nl','Nederlands','nl-NL'],['zh','中文','zh-CN'],['ja','日本語','ja-JP']];
+function appLanguage(){const l=db&&db.settings&&db.settings.language;return LANGS.some(x=>x[0]===l)?l:'es'}
+function appLocale(){const f=LANGS.find(x=>x[0]===appLanguage());return f?f[2]:'es-MX'}
+function langDict(){return (typeof I18N_PHRASES_ALL!=='undefined'&&I18N_PHRASES_ALL[appLanguage()])||{}}
+function trPhrase(es){if(appLanguage()==='es')return es;const d=langDict();return d[es]||es}
+/* Claves cortas usadas por la guía (data-i18n ya no hace falta: se traduce el texto) */
+const I18N_KEYS={skip:'Saltar',back:'Atrás',next:'Siguiente',start:'Empezar',step:'Paso',of:'de'};
+function t(key){return trPhrase(I18N_KEYS[key]||key)}
+let _i18nIndex=null,_i18nIndexLang='';
+function i18nPhrasesFor(text){
+  const lang=appLanguage();
+  if(!_i18nIndex||_i18nIndexLang!==lang){
+    _i18nIndex={};
+    Object.keys(langDict()).filter(k=>k.length>=5&&/[A-Za-zÁÉÍÓÚáéíóúñÑ]{3,}/.test(k))
+      .sort((a,b)=>b.length-a.length)
+      .forEach(k=>{const w=k.split(' ')[0];(_i18nIndex[w]=_i18nIndex[w]||[]).push(k)});
+    _i18nIndexLang=lang;
+  }
+  const words=[...new Set(text.split(/[^A-Za-zÁÉÍÓÚáéíóúñÑ]+/).filter(Boolean))];
+  const out=[];
+  words.forEach(w=>{if(_i18nIndex[w])out.push(..._i18nIndex[w])});
+  return out.sort((a,b)=>b.length-a.length);
+}
+const _i18nCache=new Map();
+function translateString(core){
+  const lang=appLanguage();if(lang==='es'||!core)return core;
+  const cacheKey=lang+'|'+core;
+  if(_i18nCache.has(cacheKey))return _i18nCache.get(cacheKey);
+  const result=_translateStringRaw(core);
+  if(_i18nCache.size>4000)_i18nCache.clear();
+  _i18nCache.set(cacheKey,result);return result;
+}
+function _translateStringRaw(core){
+  const lang=appLanguage();
+  const d=langDict();
+  if(d[core])return d[core];
+  let out=core;
+  /* Patrones de frases compuestas con números/nombres */
+  const P=[
+   [/^Buenos días,/,'Buenos días'],[/^Buenas tardes,/,'Buenas tardes'],[/^Buenas noches,/,'Buenas noches'],
+   [/^Semana del /,'Semana del'],[/^Siguiente clase:/,'Siguiente clase:'],[/^En clase:/,'En clase:'],
+   [/^Próximo examen:/,'Próximo examen:'],[/^Tu próxima entrega es/,'Tu próxima entrega es'],
+   [/^Horario de hoy:/,'Horario de hoy:'],[/^Último respaldo:/,'Último respaldo:'],
+   [/^Promedio de /,'Promedio de'],[/^Progreso del temario de /,'Progreso del temario de'],
+   [/^Conceptos de la materia/,'Conceptos de la materia'],[/^Preguntas de la materia/,'Preguntas de la materia']];
+  for(const [re,key] of P){if(re.test(out)&&d[key])out=out.replace(re,d[key]+(key.endsWith(':')?'':key.endsWith('del')||key.endsWith('de')?' ':','))}
+  out=out
+   .replace(/(\d+) tarea\(s\) pendiente\(s\)/g,(m,n)=>n+' '+trPhrase('Tareas pendientes').toLowerCase())
+   .replace(/(\d+) examen\(es\) próximo\(s\)/g,(m,n)=>n+' '+trPhrase('Exámenes próximos').toLowerCase())
+   .replace(/(\d+) vencida\(s\) por atender/g,(m,n)=>n+' '+trPhrase('Vencidas hoy').toLowerCase())
+   .replace(/(\d+) aprobados · (\d+) cursando · (\d+) totales/g,(m,a,b,c)=>a+' '+trPhrase('Terminada').toLowerCase()+' · '+b+' '+trPhrase('Cursando').toLowerCase()+' · '+c+' '+trPhrase('Todos').toLowerCase())
+   .replace(/· Salón /g,'· '+trPhrase('Salón')+' ')
+   .replace(/· Siguiente:/g,'· '+trPhrase('Siguiente')+':')
+   .replace(/(\d+) de (\d+) correctas/g,(m,a,b)=>a+' '+trPhrase('de')+' '+b+' '+trPhrase('correctas'))
+   .replace(/(\d+) unidad(es)?\b/g,(m,n)=>n+' '+trPhrase('Unidad del temario').split(' ')[0].toLowerCase());
+  if(out!==core&&d[out])return d[out];
+  /* Frases conocidas dentro de textos compuestos (la más larga primero) */
+  for(const k of i18nPhrasesFor(out)){
+    if(out.length<k.length)continue;
+    let i=out.indexOf(k);
+    while(i>=0){
+      const before=i?out[i-1]:' ',after=out[i+k.length]||' ';
+      if(!/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(before)&&!/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(after)){
+        out=out.slice(0,i)+d[k]+out.slice(i+k.length);
+        i=out.indexOf(k,i+d[k].length);
+      }else i=out.indexOf(k,i+1);
+    }
+  }
+  return out;
+}
+const _i18nOrig=new WeakMap();
+function i18nSkipNode(n){
+  const p=n.parentElement;if(!p)return true;
+  if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return true;
+  return !!p.closest('[data-no-i18n],.doc-blocks,#aiMsgs,#welcomeLang,#setLanguage');
+}
+function translateTree(root){
+  if(typeof document==='undefined'||!root||!document.createTreeWalker||typeof NodeFilter==='undefined')return;
+  const lang=appLanguage();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(n=>{
-    let v=n.nodeValue;if(!v||!v.trim())return;
-    const lead=(v.match(/^\s*/)||[''])[0],trail=(v.match(/\s*$/)||[''])[0],core=v.trim();
-    if(I18N_PHRASES[core]){n.nodeValue=lead+I18N_PHRASES[core]+trail;return}
-    /* Saludos con nombre y contadores de Inicio */
-    let out=core
-      .replace(/^Buenos días,/,'Good morning,').replace(/^Buenas tardes,/,'Good afternoon,')
-      .replace(/^Buenas noches,/,'Good evening,')
-      .replace(/(\d+) tarea\(s\) pendiente\(s\)/g,'$1 pending task(s)')
-      .replace(/(\d+) examen\(es\) próximo\(s\)/g,'$1 upcoming exam(s)')
-      .replace(/(\d+) vencida\(s\) por atender/g,'$1 overdue to handle')
-      .replace(/Horario de hoy: sin clases\./,'Today\u2019s schedule: no classes.')
-      .replace(/Horario de hoy: (\d+) clase(s)?/,'Today\u2019s schedule: $1 class$2')
-      .replace(/· primera /,'· first ')
-      .replace(/(\d+) aprobados · (\d+) cursando · (\d+) totales/,'$1 earned · $2 in progress · $3 total')
-      .replace(/^Siguiente clase:/,'Next class:').replace(/^En clase:/,'In class:')
-      .replace(/· Salón /g,'· Room ').replace(/· Siguiente:/g,'· Next:');
-    if(out!==core)n.nodeValue=lead+out+trail;
+    if(i18nSkipNode(n))return;
+    if(!_i18nOrig.has(n))_i18nOrig.set(n,n.nodeValue);
+    const orig=_i18nOrig.get(n);
+    if(lang==='es'){if(n.nodeValue!==orig)n.nodeValue=orig;return}
+    const lead=(orig.match(/^\s*/)||[''])[0],trail=(orig.match(/\s*$/)||[''])[0],core=orig.trim();
+    if(!core)return;
+    const tr=translateString(core);
+    const val=lead+tr+trail;
+    if(n.nodeValue!==val)n.nodeValue=val;
   });
-  viewEl.querySelectorAll('[placeholder]').forEach(el=>{
-    if(I18N_PHRASES[el.placeholder])el.placeholder=I18N_PHRASES[el.placeholder]});
+  root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    if(el.closest&&el.closest('[data-no-i18n],.doc-blocks,#aiMsgs'))return;
+    ['placeholder','title','aria-label'].forEach(attr=>{
+      const v=el.getAttribute(attr);if(!v)return;
+      const key='i18nOrig_'+attr.replace('-','');
+      if(!el.dataset[key])el.dataset[key]=v;
+      const orig=el.dataset[key];
+      el.setAttribute(attr,lang==='es'?orig:translateString(orig));
+    });
+  });
 }
+let _i18nObserver=null,_i18nBusy=false;
 function applyLanguage(){
   const lang=appLanguage();
-  if(typeof document!=='undefined'&&document.documentElement)document.documentElement.lang=lang;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
-  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAria))});
-  const sl=$('setLanguage');if(sl)sl.value=lang;
-  translateViewPhrases();
+  if(typeof document==='undefined')return;
+  if(document.documentElement)document.documentElement.lang=lang;
+  const sl=$('setLanguage');if(sl&&sl.value!==lang)sl.value=lang;
+  const wl=$('welcomeLangSel');if(wl&&wl.value!==lang)wl.value=lang;
+  _i18nBusy=true;
+  try{translateTree(document.body)}finally{_i18nBusy=false}
+  if(!_i18nObserver&&typeof MutationObserver!=='undefined'&&document.body){
+    let queued=false;
+    _i18nObserver=new MutationObserver(()=>{
+      if(_i18nBusy||queued||appLanguage()==='es')return;
+      queued=true;
+      setTimeout(()=>{queued=false;_i18nBusy=true;
+        try{translateTree(document.body)}finally{_i18nBusy=false}},30);
+    });
+    _i18nObserver.observe(document.body,{childList:true,subtree:true});
+  }
 }
 function setLanguage(lang){
-  db.settings.language=lang==='en'?'en':'es';
-  save();applyLanguage();render();
+  db.settings.language=LANGS.some(x=>x[0]===lang)?lang:'es';
+  save();render();applyLanguage();
   if($('welcomeDlg')&&$('welcomeDlg').open)welcomeRender();
 }
 function welcomeSetLanguage(lang){setLanguage(lang)}
@@ -299,8 +353,7 @@ function welcomeSetLanguage(lang){setLanguage(lang)}
    Quien ya tiene datos guardados nunca la ve: se marca en silencio.
    Se puede reabrir cuando quiera desde el cajón ☰. */
 const WELCOME_KEY='uniso-bienvenida-v1';
-const WELCOME_STEPS_I18N={
-es:[
+const WELCOME_STEPS=[
  {icon:'✦',title:'Bienvenido a UniSO',body:'Todo tu semestre en un solo lugar, sin mezclarlo con los demás.',
   points:['Semestres separados, siempre','Funciona en tu equipo, sin cuenta']},
  {icon:'▦',title:'Materias y horario',body:'Cada materia guarda solo lo suyo.',
@@ -310,20 +363,9 @@ es:[
  {icon:'▤',title:'Calendario y Estudio',body:'Lo que viene y cómo prepararte, de un vistazo.',
   points:['Clases, tareas y exámenes por color','Flashcards, simulacros y Pomodoro']},
  {icon:'⌘K',title:'Buscar, Asistente y Ajustes',body:'Encuentra todo en segundos y cuida tus datos.',
-  points:['Buscar ⌘K en toda la app','Asistente para preguntar y capturar','Ajustes: idioma, temas, respaldos y sincronización']}],
-en:[
- {icon:'✦',title:'Welcome to UniSO',body:'Your whole semester in one place, never mixed with the others.',
-  points:['Semesters always separate','Works on your device, no account']},
- {icon:'▦',title:'Subjects & schedule',body:'Each subject keeps only its own things.',
-  points:['Tasks, exams and notes','Grades by unit and resources','Weekly schedule on Home']},
- {icon:'✎',title:'Quick capture & Inbox',body:'Write like you speak and UniSO sorts it.',
-  points:['“Submit OOP report tomorrow”','No date? It goes to Inbox, never lost']},
- {icon:'▤',title:'Calendar & Study',body:'What is coming and how to prepare, at a glance.',
-  points:['Classes, tasks and exams by color','Flashcards, practice exams and Pomodoro']},
- {icon:'⌘K',title:'Search, Assistant & Settings',body:'Find everything in seconds and protect your data.',
-  points:['Search ⌘K across the app','Assistant to ask and capture','Settings: language, themes, backups and sync']}]};
+  points:['Buscar ⌘K en toda la app','Asistente para preguntar y capturar','Ajustes: idioma, temas, respaldos y sincronización']}];
 let _welcomeStep=0; /* 0 = idioma · 1..5 = pasos */
-function welcomeSteps(){return WELCOME_STEPS_I18N[appLanguage()]}
+function welcomeSteps(){return WELCOME_STEPS.map(st=>({icon:st.icon,title:trPhrase(st.title),body:trPhrase(st.body),points:st.points.map(p=>trPhrase(p))}))}
 function welcomeHasUserData(d){
   if(!d||typeof d!=='object')return false;
   if(d.meta&&d.meta.updatedAt)return true;
@@ -350,13 +392,10 @@ function welcomeRender(){
         copy=$('welcomeCopy'),langBox=$('welcomeLang');
   if(!title)return;
   if(orb)orb.textContent=langStep?'🌐':step.icon;
-  title.textContent=langStep?'Elige tu idioma · Choose your language':step.title;
-  if(body)body.textContent=langStep?'Puedes cambiarlo después en Ajustes. · You can change it later in Settings.':step.body;
+  title.textContent=langStep?trPhrase('Elige tu idioma'):step.title;
+  if(body)body.textContent=langStep?trPhrase('Puedes cambiarlo después en Ajustes.'):step.body;
   if(points){points.hidden=langStep;points.innerHTML=langStep?'':step.points.map(x=>'<li>'+esc(x)+'</li>').join('')}
-  if(langBox){langBox.hidden=!langStep;
-    langBox.querySelectorAll('[data-lang]').forEach(b=>{
-      const on=b.dataset.lang===appLanguage();
-      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});}
+  if(langBox){langBox.hidden=!langStep;const sel=$('welcomeLangSel');if(sel)sel.value=appLanguage()}
   if(dots)dots.innerHTML=Array.from({length:total},(_,i)=>
     '<button type="button" class="welcome-dot'+(i===_welcomeStep?' on':'')+'" aria-label="'+t('step')+' '+(i+1)+' '+t('of')+' '+total+'" onclick="welcomeGo('+i+')"></button>').join('');
   const last=_welcomeStep===total-1;

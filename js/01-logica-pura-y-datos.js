@@ -696,7 +696,7 @@ function validateImport(d,strict,byteLength){
   if(!d.settings.pass)d.settings.pass=70;
   d.settings=Object.assign({title:'TecNm',name:'Luis',emoji:'✨',theme:'dark',font:'sistema',language:'es',aiExternal:false,novaEnabled:true,novaMuted:false},d.settings);
   if(!['sistema','redonda','serif','mono','condensada'].includes(d.settings.font))d.settings.font='sistema';
-  if(!['es','en'].includes(d.settings.language))d.settings.language='es';
+  if(!['es','en','pt','fr','de','it','nl','zh','ja'].includes(d.settings.language))d.settings.language='es';
   delete d.settings.endpoint;delete d.settings.endpointToken;
   /* Seguridad: la IA externa nunca llega encendida en datos importados/restaurados. */
   d.settings.aiExternal=false;

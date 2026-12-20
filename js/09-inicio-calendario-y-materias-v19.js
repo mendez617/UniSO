@@ -28,7 +28,7 @@ function v19PaintThemePicker(){
 }
 const capFirst=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 function v19DateNatural(d){
-  return capFirst(d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  return capFirst(d.toLocaleDateString(appLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
 }
 /* Fuente única de números: Inicio, Materias, Calendario y materia. */
 function v19Metrics(){
@@ -61,11 +61,11 @@ function openSettings(){
   $('setTitle').value=db.settings.title;$('setPass').value=db.settings.pass||70;
   $('setTheme').value=db.settings.theme||'dark';
   $('setFontSel').value=db.settings.font||'sistema';
-  const _sl=$('setLanguage');if(_sl)_sl.value=(db.settings.language==='en'?'en':'es');
+  const _sl=$('setLanguage');if(_sl)_sl.value=db.settings.language||'es';
   if(typeof applyLanguage==='function')applyLanguage();
   $('setAiExternal').checked=!!db.settings.aiExternal;
   renderBackupHistory();renderStorageInfo();renderIntegrityInfo();renderSyncState();
-  $('backupInfo').textContent=db.meta&&db.meta.lastBackup?'Último respaldo: '+new Date(db.meta.lastBackup).toLocaleString('es-MX'):'Aún no has descargado un respaldo.';
+  $('backupInfo').textContent=db.meta&&db.meta.lastBackup?'Último respaldo: '+new Date(db.meta.lastBackup).toLocaleString(appLocale()):'Aún no has descargado un respaldo.';
   $('netInfo').textContent=navigator.onLine?'Estado: en línea.':'Estado: sin conexión (funcionamiento local activo).';
   v19PaintThemePicker();
   $('settingsDlg').showModal();
@@ -77,7 +77,7 @@ function saveSettings(){
   db.settings.pass=pass;
   db.settings.theme=$('setTheme').value;
   db.settings.font=$('setFontSel').value;
-  const _sl2=$('setLanguage');db.settings.language=(_sl2&&_sl2.value==='en')?'en':'es';
+  const _sl2=$('setLanguage');if(_sl2&&_sl2.value)db.settings.language=_sl2.value;
   delete db.settings.endpoint;delete db.settings.endpointToken;
   db.settings.aiExternal=$('setAiExternal').checked;
   if(!V19_THEMES.some(t=>t[0]===db.settings.colorTheme))db.settings.colorTheme='original';
@@ -238,7 +238,7 @@ function calMiniHtml(){
     return `<button type="button" class="${dt.getMonth()!==cur.getMonth()?'other':''} ${d===today?'today':''} ${d===ui.calCursor?'sel':''}"
       onclick="ui.calCursor='${d}';render()" aria-label="${d}">${dt.getDate()}${has?'<span class="mc-dot"></span>':''}</button>`;
   }).join('');
-  return `<div class="card-box"><strong>${esc(capFirst(cur.toLocaleDateString('es-MX',{month:'long',year:'numeric'})))}</strong>
+  return `<div class="card-box"><strong>${esc(capFirst(cur.toLocaleDateString(appLocale(),{month:'long',year:'numeric'})))}</strong>
     <div class="mini-cal" style="margin-top:8px">${['L','M','X','J','V','S','D'].map(d=>`<span class="mc-dow">${d}</span>`).join('')}${cells}</div></div>`;
 }
 function calUpcomingHtml(){
@@ -257,7 +257,7 @@ function calUpcomingHtml(){
     <div class="cal-upcoming" style="margin-top:10px">
     ${list.length?list.map(({d,x})=>`<button type="button" class="up-item ev ev-${x.cat} ${x.done?'done':''}" onclick="${x.onclick}">
       <span class="ev-title" style="font-weight:700">${esc(x.title)}</span>
-      <span style="display:block;font-size:12px;opacity:.88">${d===today?'Hoy':esc(capFirst(parseDay(d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'})))}${x.allDay?' · Todo el día':' · '+esc(x.start)+(x.end?'–'+esc(x.end):'')} · ${esc(x.meta)}</span>
+      <span style="display:block;font-size:12px;opacity:.88">${d===today?'Hoy':esc(capFirst(parseDay(d).toLocaleDateString(appLocale(),{weekday:'short',day:'numeric',month:'short'})))}${x.allDay?' · Todo el día':' · '+esc(x.start)+(x.end?'–'+esc(x.end):'')} · ${esc(x.meta)}</span>
     </button>`).join(''):'<p class="meta" style="margin:0">Nada próximo esta semana con estos filtros.</p>'}
     </div></div>`;
 }
@@ -296,7 +296,7 @@ function calWeekHtml(){
   const H=52,totalH=(h1-h0)*H;
   const head=`<div class="week-head"></div>`+days.map(d=>{
     const dt=parseDay(d);
-    return `<div class="week-head ${d===today?'today':''}">${esc(capFirst(dt.toLocaleDateString('es-MX',{weekday:'short'})))}
+    return `<div class="week-head ${d===today?'today':''}">${esc(capFirst(dt.toLocaleDateString(appLocale(),{weekday:'short'})))}
       <span class="wd-num">${dt.getDate()}</span>${d===today?'<span>hoy</span>':''}</div>`}).join('');
   const allday=`<div class="week-allday-label">Todo el día</div>`+perDay.map(items=>
     `<div class="week-allday">${items.filter(x=>x.allDay).map(calPill).join('')}</div>`).join('');
@@ -347,9 +347,9 @@ function v19CalTitle(){
   if(ui.calMode==='dia')return v19DateNatural(cur);
   if(ui.calMode==='semana'){
     const start=parseDay(addDays(ui.calCursor,-((cur.getDay()+6)%7)));
-    return 'Semana del '+start.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+    return 'Semana del '+start.toLocaleDateString(appLocale(),{day:'numeric',month:'long',year:'numeric'});
   }
-  return capFirst(cur.toLocaleDateString('es-MX',{month:'long',year:'numeric'}));
+  return capFirst(cur.toLocaleDateString(appLocale(),{month:'long',year:'numeric'}));
 }
 function renderCalendar(){
   if(!ui.calFilters)ui.calFilters={clase:true,tarea:true,examen:true,estudio:true,institucional:true};
@@ -656,7 +656,7 @@ function renderSubject(){
           · Estado: <strong style="color:var(--txt)">${esc(s.state)}</strong></div>
         </div>
         <div class="form-bar">
-          <select id="hDay" aria-label="Día">${['Lunes','Martes','Miércoles','Jueves','Viernes'].map(d=>`<option>${d}</option>`).join('')}</select>
+          <select id="hDay" aria-label="Día">${['Lunes','Martes','Miércoles','Jueves','Viernes'].map(d=>`<option value="${d}">${d}</option>`).join('')}</select>
           <input id="hStart" type="time" aria-label="Hora de inicio">
           <input id="hEnd" type="time" aria-label="Hora de fin">
           <input id="hRoom" placeholder="Salón">

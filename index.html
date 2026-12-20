@@ -101,8 +101,7 @@
     <p id="welcomeBody"></p>
     <ul class="welcome-points" id="welcomePoints"></ul>
     <div class="welcome-lang" id="welcomeLang" hidden>
-      <button type="button" class="welcome-lang-btn" data-lang="es" onclick="welcomeSetLanguage('es')">Español</button>
-      <button type="button" class="welcome-lang-btn" data-lang="en" onclick="welcomeSetLanguage('en')">English</button>
+      <select id="welcomeLangSel" aria-label="Idioma / Language" onchange="welcomeSetLanguage(this.value)"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="zh">中文</option><option value="ja">日本語</option></select>
     </div>
   </div>
   <div class="welcome-progress" id="welcomeDots" aria-label="Progreso de la guía"></div>
@@ -120,7 +119,7 @@
   <label>Nombre</label><input id="sName">
   <label>Profesor</label><input id="sProf">
   <label>Créditos</label><input id="sCredits" type="number" min="0">
-  <label>Estado</label><select id="sState"><option>Pendiente</option><option>Cursando</option><option>Terminada</option></select>
+  <label>Estado</label><select id="sState"><option value="Pendiente">Pendiente</option><option value="Cursando">Cursando</option><option value="Terminada">Terminada</option></select>
   <label>Ícono o sigla (opcional)</label><input id="sEmoji" maxlength="4">
   <div class="row" style="margin-top:18px">
     <button class="primary" onclick="saveSubject()">Guardar</button>
@@ -135,7 +134,7 @@
   <div class="set-grid"><div><label data-i18n="mode">Modo</label><select id="setTheme"><option value="dark" data-i18n="dark">Oscuro</option><option value="light" data-i18n="light">Claro</option></select></div>
   <div><label data-i18n="font">Letra</label><select id="setFontSel"><option value="sistema" data-i18n="system">Sistema</option><option value="redonda" data-i18n="rounded">Redonda</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="condensada" data-i18n="condensed">Condensada</option></select></div></div>
   <label data-i18n="color">Color</label>
-  <label data-i18n="language">Idioma</label><select id="setLanguage" onchange="setLanguage(this.value)"><option value="es">Español</option><option value="en">English</option></select>
+  <label data-i18n="language">Idioma</label><select id="setLanguage" onchange="setLanguage(this.value)"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="zh">中文</option><option value="ja">日本語</option></select>
   <div class="theme-picker" id="themePicker" role="group" aria-label="Tema de color">
     <button type="button" class="theme-opt" data-theme-opt="original" onclick="setColorTheme('original')"><span class="sw"><i style="background:#111113"></i><i style="background:#f4f4f5"></i><i style="background:#8e8e98"></i></span>Original</button>
     <button type="button" class="theme-opt" data-theme-opt="grafito-azul" onclick="setColorTheme('grafito-azul')"><span class="sw"><i style="background:#2b3442"></i><i style="background:#1c6fc4"></i><i style="background:#dbeafe"></i></span>Grafito azul</button>
@@ -234,7 +233,7 @@
   <h3 id="iTitle" style="margin:0">Editar</h3>
   <label>Nombre</label><input id="iName">
   <label>Fecha</label><input id="iDate" type="date">
-  <div id="iPriWrap"><label>Prioridad</label><select id="iPri"><option>Alta</option><option>Media</option><option>Baja</option></select></div>
+  <div id="iPriWrap"><label>Prioridad</label><select id="iPri"><option value="Alta">Alta</option><option value="Media">Media</option><option value="Baja">Baja</option></select></div>
   <label>Materia</label><select id="iSubject"></select>
   <div class="row" style="margin-top:18px">
     <button class="primary" onclick="saveEdit()">Guardar</button>
@@ -409,6 +408,7 @@
 <script src="js/08-temario-estudio-y-proyectos.js"></script>
 <script src="js/09-inicio-calendario-y-materias-v19.js"></script>
 <script src="js/10-fase-1-pendientes-y-captura.js"></script>
+<script src="js/11-idiomas.js"></script>
 <script src="js/11-fase-2-movil-y-arranque.js"></script>
 </body>
 </html>

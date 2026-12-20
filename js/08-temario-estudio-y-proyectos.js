@@ -113,7 +113,7 @@ function f4Open(kind,id,preset){
     {name:'objective',label:'Objetivo',type:'textarea'},
     {name:'kind',label:'Tipo',type:'select',options:[['individual','Individual'],['grupal','Grupal']].map(o=>`<option value="${o[0]}" ${o[0]===(v.kind||'individual')?'selected':''}>${o[1]}</option>`).join('')},
     {name:'members',label:'Integrantes (si es grupal)'},
-    {name:'priority',label:'Prioridad',type:'select',options:['Alta','Media','Baja'].map(p=>`<option ${p===(v.priority||'Media')?'selected':''}>${p}</option>`).join('')},
+    {name:'priority',label:'Prioridad',type:'select',options:['Alta','Media','Baja'].map(p=>`<option value="${p}" ${p===(v.priority||'Media')?'selected':''}>${p}</option>`).join('')},
     {name:'status',label:'Estado',type:'select',options:[['pendiente','Pendiente'],['en-curso','En curso'],['pausado','Pausado'],['completado','Completado']].map(o=>`<option value="${o[0]}" ${o[0]===(v.status||'pendiente')?'selected':''}>${o[1]}</option>`).join('')},
     {name:'startDate',label:'Fecha de inicio',type:'date'},
     {name:'dueDate',label:'Fecha de entrega',type:'date'}];
@@ -424,7 +424,7 @@ function renderStudy(){
       <button class="small" onclick="ui.f4Mock=null;render()">Cerrar</button></div>
       ${m.result?`<div class="card-box" role="status"><span class="eyebrow">Resultado guardado</span>
         <strong style="font-size:22px">${m.result.score}/100</strong>
-        <p class="meta">${m.result.correct} de ${m.result.total} correctas · ${esc(new Date(m.result.date).toLocaleString('es-MX'))}</p>
+        <p class="meta">${m.result.correct} de ${m.result.total} correctas · ${esc(new Date(m.result.date).toLocaleString(appLocale()))}</p>
         ${m.result.errors.length?`<h3>Errores para corregir</h3><div class="item-list">${m.result.errors.map(e=>`<div class="item"><div>
           <strong>${esc(e.prompt)}</strong><div class="meta">Tu respuesta: ${esc(e.chosen||'(sin responder)')} · Correcta: ${esc(e.expected)}</div></div></div>`).join('')}</div>`
           :'<p>Sin errores. 🎉</p>'}</div>`
@@ -483,7 +483,7 @@ function renderStudy(){
         :emptyState('Sin preguntas','Agrega opción múltiple o abiertas para practicar y armar simulacros con calificación.')}</div></section>
     <section class="section"><div class="section-head"><h2>Historial de simulacros</h2></div>
       <div class="item-list">${mocks.length?mocks.slice(0,10).map(m=>`<div class="item"><div style="flex:1">
-        <strong>${m.score}/100</strong> <span class="meta">${m.correct}/${m.total} · ${esc(new Date(m.date).toLocaleString('es-MX'))}${m.subjectId?' · '+esc(subName(m.subjectId)):''}</span>
+        <strong>${m.score}/100</strong> <span class="meta">${m.correct}/${m.total} · ${esc(new Date(m.date).toLocaleString(appLocale()))}${m.subjectId?' · '+esc(subName(m.subjectId)):''}</span>
         ${(m.errors||[]).length?`<div class="meta">Errores: ${m.errors.map(e=>esc(e.prompt)).join(' · ')}</div>`:''}</div>
         <button class="icon-btn ghost danger" aria-label="Eliminar simulacro" onclick="f4Delete('mock','${m.id}')">✕</button></div>`).join('')
         :emptyState('Sin simulacros','Inicia uno con tus preguntas: se califica, guarda errores y ajusta la repetición espaciada.')}</div></section>`;
@@ -756,7 +756,7 @@ function f4SnapshotNote(id){
 }
 function f4RestoreNoteVersion(id,idx){
   const n=db.notes.find(x=>x.id===id);if(!n||!(n.history||[])[idx])return;
-  if(!confirm('¿Restaurar la versión del '+new Date(n.history[idx].at).toLocaleString('es-MX')+'? Antes guardaré la versión actual en el historial.'))return;
+  if(!confirm('¿Restaurar la versión del '+new Date(n.history[idx].at).toLocaleString(appLocale())+'? Antes guardaré la versión actual en el historial.'))return;
   const target=JSON.parse(JSON.stringify(n.history[idx]));
   n.history=UniPure.pushNoteHistory(n,new Date().toISOString(),10);
   n.name=target.name;n.body=target.body;n.blocks=target.blocks;
@@ -796,7 +796,7 @@ function f4NoteMetaHtml(n,s){
       ${concepts.map(c=>`<button class="small" onclick="f4KbSearchTitle('${c.id}')">↔ ${esc(c.title)}</button>`).join('')}
     </div>
     ${(n.history||[]).length?`<details style="margin-top:10px"><summary class="meta">Historial de cambios (${n.history.length} versión/es, máx. 10)</summary>
-      ${(n.history||[]).map((h,i)=>`<div class="backup-row"><span>${esc(new Date(h.at).toLocaleString('es-MX'))} · ${esc(h.name||'Sin título')}</span>
+      ${(n.history||[]).map((h,i)=>`<div class="backup-row"><span>${esc(new Date(h.at).toLocaleString(appLocale()))} · ${esc(h.name||'Sin título')}</span>
         <button class="small" onclick="f4RestoreNoteVersion('${n.id}',${i})">Restaurar</button></div>`).join('')}
     </details>`:'<p class="meta" style="margin-top:8px">Sin versiones guardadas. Se guarda una automática al editar (máx. cada 5 min) o con «Guardar versión».</p>'}
   </section>`;
