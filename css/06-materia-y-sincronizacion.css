@@ -224,3 +224,42 @@ dialog[open]{animation-duration:220ms}
   .subject-card,.dash-card,.stat{animation:none}
   .drawer{transition-duration:.01ms}
 }
+
+/* Jerarquía + celular: misma escala visual en Mac y teléfono.
+   H1 > sección > título de tarjeta > meta, sin desborde ni zoom. */
+.page-head>div,.section-head>div,.subject-card,.dash-card,.stat,.item{min-width:0}
+.page-head h1,.section-head h2,.subject-card .subject-name,.dash-card h2,.u-title{overflow-wrap:anywhere}
+.page-sub,.subject-card .subject-meta,.u-meta{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .brand-title{font-size:24px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-head{gap:12px;margin-bottom:22px}
+  .page-head h1{font-size:clamp(29px,8.5vw,34px);line-height:1.08}
+  .page-sub{font-size:14.5px;line-height:1.5;margin-top:6px}
+  .section-head{margin:26px 0 13px}
+  .section-head h2{font-size:18px}
+  .section-head h2::before{height:20px}
+  .dash-card h2{font-size:16px}
+  .u-title{font-size:16px}
+  .stat b{font-size:28px}
+  .subject-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .subject-card{min-height:158px;padding:17px;gap:10px}
+  .subject-card .subject-name{font-size:16.5px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;min-height:44px}
+  dialog{padding:20px}
+}
+@media(max-width:430px){
+  .subject-grid{grid-template-columns:minmax(0,1fr)}
+  .subject-card{min-height:0}
+  .home-metrics{gap:10px}
+  .card-box,.dash-card,.stat,.status-banner,.home-now{padding:16px}
+  .item{padding:15px 16px}
+}
+@media(max-width:360px){
+  main{padding-left:12px;padding-right:12px}
+  .page-head h1{font-size:28px}
+  .section-head h2{font-size:17px}
+  .brand-title{font-size:22px}
+  .v23-bottomnav button{font-size:11.5px}
+}
