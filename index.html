@@ -76,7 +76,6 @@
   </div>
 
   <div class="drawer-section drawer-footer">
-    <button class="small drawer-settings-full" id="installAppBtn" hidden onclick="installApp()">Instalar app</button>
     <button class="small drawer-settings-full" data-i18n="moreSettings" onclick="toggleDrawer(false);openSettings()">Más ajustes</button>
   </div>
 </aside>
@@ -107,6 +106,12 @@
     <ul class="welcome-points" id="welcomePoints"></ul>
     <div class="welcome-lang" id="welcomeLang" hidden>
       <select id="welcomeLangSel" aria-label="Idioma / Language" onchange="welcomeSetLanguage(this.value)"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="zh">中文</option><option value="ja">日本語</option></select>
+    </div>
+    <div class="welcome-profile" id="welcomeProfile" hidden>
+      <label id="welcomeNameLabel" for="welcomeName">Tu nombre</label>
+      <input id="welcomeName" maxlength="30" autocomplete="name" placeholder="Tu nombre" oninput="welcomeSaveProfile()">
+      <label id="welcomeSchoolLabel" for="welcomeSchool">Nombre de tu sistema o universidad/escuela (máx. 10)</label>
+      <input id="welcomeSchool" maxlength="10" placeholder="UniSO" oninput="welcomeSaveProfile()">
     </div>
   </div>
   <div class="welcome-progress" id="welcomeDots" aria-label="Progreso de la guía"></div>

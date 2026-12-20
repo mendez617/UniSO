@@ -292,7 +292,7 @@ const _i18nOrig=new WeakMap();
 function i18nSkipNode(n){
   const p=n.parentElement;if(!p)return true;
   if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName))return true;
-  return !!p.closest('[data-no-i18n],.doc-blocks,#aiMsgs,#welcomeLang,#setLanguage');
+  return !!p.closest('[data-no-i18n],.doc-blocks,#aiMsgs,#welcomeLang,#welcomeProfile,#setLanguage');
 }
 function translateTree(root){
   if(typeof document==='undefined'||!root||!document.createTreeWalker||typeof NodeFilter==='undefined')return;
@@ -364,7 +364,7 @@ const WELCOME_STEPS=[
   points:['Clases, tareas y exámenes por color','Flashcards, simulacros y Pomodoro']},
  {icon:'⌘K',title:'Buscar, Asistente y Ajustes',body:'Encuentra todo en segundos y cuida tus datos.',
   points:['Buscar ⌘K en toda la app','Asistente para preguntar y capturar','Ajustes: idioma, temas, respaldos y sincronización']}];
-let _welcomeStep=0; /* 0 = idioma · 1..5 = pasos */
+let _welcomeStep=0; /* 0 = idioma · 1 = nombre y escuela · 2..6 = pasos */
 function welcomeSteps(){return WELCOME_STEPS.map(st=>({icon:st.icon,title:trPhrase(st.title),body:trPhrase(st.body),points:st.points.map(p=>trPhrase(p))}))}
 function welcomeHasUserData(d){
   if(!d||typeof d!=='object')return false;
@@ -382,20 +382,36 @@ function welcomeDecision(flag,d,portable){
 function welcomeMarkSeen(){
   try{localStorage.setItem(WELCOME_KEY,'vista')}catch(e){}
 }
+function welcomeSaveProfile(){
+  const nameEl=$('welcomeName'),schoolEl=$('welcomeSchool');
+  if(!nameEl&&!schoolEl)return;
+  if(nameEl)db.settings.name=nameEl.value.trim().replace(/\s+/g,' ').slice(0,30);
+  if(schoolEl)db.settings.title=schoolEl.value.trim().replace(/\s+/g,' ').slice(0,10).trim()||'UniSO';
+  save();
+}
 function welcomeRender(){
-  const steps=welcomeSteps(),total=steps.length+1;
-  const langStep=_welcomeStep===0;
-  const step=langStep?null:steps[_welcomeStep-1];
+  const steps=welcomeSteps(),total=steps.length+2;
+  const langStep=_welcomeStep===0,profileStep=_welcomeStep===1;
+  const step=(langStep||profileStep)?null:steps[_welcomeStep-2];
   const orb=$('welcomeOrb'),title=$('welcomeTitle'),body=$('welcomeBody'),
         points=$('welcomePoints'),dots=$('welcomeDots'),
         back=$('welcomeBackBtn'),next=$('welcomeNextBtn'),skip=$('welcomeSkipBtn'),
-        copy=$('welcomeCopy'),langBox=$('welcomeLang');
+        copy=$('welcomeCopy'),langBox=$('welcomeLang'),profileBox=$('welcomeProfile');
   if(!title)return;
-  if(orb)orb.textContent=langStep?'🌐':step.icon;
-  title.textContent=langStep?trPhrase('Elige tu idioma'):step.title;
-  if(body)body.textContent=langStep?trPhrase('Puedes cambiarlo después en Ajustes.'):step.body;
-  if(points){points.hidden=langStep;points.innerHTML=langStep?'':step.points.map(x=>'<li>'+esc(x)+'</li>').join('')}
+  if(orb)orb.textContent=langStep?'🌐':profileStep?'👋':step.icon;
+  title.textContent=langStep?trPhrase('Elige tu idioma'):profileStep?trPhrase('¿Cómo te llamas?'):step.title;
+  if(body)body.textContent=langStep?trPhrase('Puedes cambiarlo después en Ajustes.'):profileStep?trPhrase('Tu nombre saluda en Inicio y el nombre de tu escuela va arriba. Puedes cambiarlos después en Ajustes.'):step.body;
+  if(points){points.hidden=langStep||profileStep;points.innerHTML=step?step.points.map(x=>'<li>'+esc(x)+'</li>').join(''):''}
   if(langBox){langBox.hidden=!langStep;const sel=$('welcomeLangSel');if(sel)sel.value=appLanguage()}
+  if(profileBox){
+    profileBox.hidden=!profileStep;
+    const nameEl=$('welcomeName'),schoolEl=$('welcomeSchool');
+    const nameLabel=$('welcomeNameLabel'),schoolLabel=$('welcomeSchoolLabel');
+    if(nameLabel)nameLabel.textContent=trPhrase('Tu nombre');
+    if(schoolLabel)schoolLabel.textContent=trPhrase('Nombre de tu sistema o universidad/escuela (máx. 10)');
+    if(nameEl){nameEl.placeholder=trPhrase('Tu nombre');if(document.activeElement!==nameEl)nameEl.value=db.settings.name||''}
+    if(schoolEl){schoolEl.placeholder='UniSO';if(document.activeElement!==schoolEl)schoolEl.value=(db.settings.title&&db.settings.title!=='UniSO')?db.settings.title:''}
+  }
   if(dots)dots.innerHTML=Array.from({length:total},(_,i)=>
     '<button type="button" class="welcome-dot'+(i===_welcomeStep?' on':'')+'" aria-label="'+t('step')+' '+(i+1)+' '+t('of')+' '+total+'" onclick="welcomeGo('+i+')"></button>').join('');
   const last=_welcomeStep===total-1;
@@ -419,15 +435,16 @@ function welcomeClose(){
   try{if(dlg.open)dlg.close()}catch(e){dlg.removeAttribute('open')}
 }
 function welcomeGo(i){
-  _welcomeStep=Math.max(0,Math.min(welcomeSteps().length,Number(i)||0));
+  _welcomeStep=Math.max(0,Math.min(welcomeSteps().length+1,Number(i)||0));
   welcomeRender();
 }
 function welcomeNext(){
-  if(_welcomeStep>=welcomeSteps().length){welcomeMarkSeen();welcomeClose();return}
+  if(_welcomeStep===1){welcomeSaveProfile();render()}
+  if(_welcomeStep>=welcomeSteps().length+1){welcomeMarkSeen();welcomeClose();return}
   welcomeGo(_welcomeStep+1);
 }
 function welcomeBack(){welcomeGo(_welcomeStep-1)}
-function welcomeSkip(){welcomeMarkSeen();welcomeClose()}
+function welcomeSkip(){if(_welcomeStep===1){welcomeSaveProfile();render()}welcomeMarkSeen();welcomeClose()}
 function maybeWelcome(){
   let flag=null;
   try{flag=localStorage.getItem(WELCOME_KEY)}catch(e){}
@@ -452,6 +469,12 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('keydown',e=>{
     const dlg=$('welcomeDlg');
     if(!dlg||!dlg.open)return;
+    const tag=e.target&&e.target.tagName;
+    if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){
+      if(e.key==='Enter'){e.preventDefault();welcomeNext()}
+      else if(e.key==='Escape'){welcomeMarkSeen()}
+      return;
+    }
     if(e.key==='ArrowRight'){e.preventDefault();welcomeNext()}
     else if(e.key==='ArrowLeft'){e.preventDefault();welcomeBack()}
     else if(e.key==='Escape'){welcomeMarkSeen()}
@@ -478,31 +501,11 @@ idbState('get').then(st=>{
 });
 
 /* =====================================================================
-   PWA instalable: manifest + service worker + botón Instalar.
+   PWA instalable: manifest + service worker (sin botón en el menú).
    Solo en HTTPS público: en localhost, Live Server (red local) y file://
    no se registra nada, para no cambiar el flujo de pruebas en VS Code.
    ===================================================================== */
-let _installPrompt=null;
-function pwaInstallable(){
-  if(typeof window==='undefined'||!('serviceWorker' in navigator))return false;
-  if(location.protocol!=='https:')return false;
-  return true;
-}
-function installApp(){
-  if(!_installPrompt)return;
-  _installPrompt.prompt();
-  _installPrompt.userChoice.then(()=>{_installPrompt=null;const b=$('installAppBtn');if(b)b.hidden=true});
-}
 if(typeof window!=='undefined'&&window.addEventListener){
-  window.addEventListener('beforeinstallprompt',e=>{
-    e.preventDefault();
-    _installPrompt=e;
-    const b=$('installAppBtn');if(b)b.hidden=false;
-  });
-  window.addEventListener('appinstalled',()=>{
-    _installPrompt=null;
-    const b=$('installAppBtn');if(b)b.hidden=true;
-  });
   if(pwaInstallable()){
     window.addEventListener('load',()=>{
       navigator.serviceWorker.register('sw.js').catch(()=>{});
