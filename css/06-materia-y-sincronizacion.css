@@ -459,3 +459,20 @@ table.sched td.sched-block .sched-class{margin:0}
 .cal-toolbar{max-width:100%}
 .cal-toolbar select{max-width:100%}
 .week-wrap{overflow-x:auto}
+
+/* Guía rápida por apartado: inline, primera vez en cada espacio. */
+.section-guide{position:relative;display:flex;gap:16px;align-items:flex-start;margin:0 0 20px;padding:18px 20px;border:1px solid color-mix(in srgb,var(--brand) 38%,var(--border));border-radius:var(--radius-lg,18px);background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 13%,var(--surface)),var(--surface) 62%);box-shadow:var(--card-shadow);animation:sectionGuideIn 360ms cubic-bezier(.22,1,.36,1)}
+@keyframes sectionGuideIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.section-guide-out{opacity:0;transform:translateY(-6px) scale(.99);transition:opacity 220ms ease,transform 220ms cubic-bezier(.22,1,.36,1)}
+.section-guide-ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--on-accent,#fff);background:linear-gradient(145deg,var(--accent,var(--brand)),color-mix(in srgb,var(--accent,var(--brand)) 55%,#000));box-shadow:0 12px 24px color-mix(in srgb,var(--accent,var(--brand)) 32%,transparent)}
+.section-guide-copy{flex:1;min-width:0}
+.section-guide-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+.section-guide-copy h2{font-size:20px;letter-spacing:-.02em;margin:2px 0 4px}
+.section-guide-copy p{margin:0;color:var(--muted);line-height:1.5;max-width:62ch}
+.section-guide-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.section-guide-points span{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface)}
+.section-guide-actions{display:flex;align-items:center;gap:6px;flex:none}
+.section-guide-actions .primary{min-height:42px}
+.section-guide-x{width:36px;height:36px;min-height:36px}
+@media(max-width:640px){.section-guide{gap:12px;padding:15px}.section-guide-ico{width:44px;height:44px;border-radius:14px;font-size:20px}.section-guide-copy h2{font-size:18px}.section-guide-actions{position:absolute;right:10px;bottom:12px}.section-guide-copy{padding-bottom:42px}}
+@media(prefers-reduced-motion:reduce){.section-guide{animation:none}.section-guide-out{transition:none}}
