@@ -67,7 +67,7 @@ main{padding-top:var(--space-5)}
   border-radius:var(--radius-md);box-shadow:var(--card-shadow);
   transition:border-color var(--dur) var(--ease-soft),transform var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-soft),background-color var(--dur) var(--ease-soft);
 }
-button,.tab,.chip,.nav-pill,.drawer-item,.v23-bottomnav button,.v23-more-item,.f4-linkbtn{
+button,.tab,.chip,.nav-pill,.drawer-item,.v23-bottomnav button,.f4-linkbtn{
   transition:background-color var(--dur-fast) var(--ease-soft),border-color var(--dur-fast) var(--ease-soft),color var(--dur-fast) var(--ease-soft),opacity var(--dur-fast) var(--ease-soft),transform var(--dur-fast) var(--ease-out),box-shadow var(--dur) var(--ease-soft);
 }
 button:active:not(:disabled),.tab:active,.chip:active,.nav-pill:active,.v23-bottomnav button:active{transform:scale(.975)}
@@ -87,8 +87,7 @@ dialog::backdrop{backdrop-filter:blur(3px);animation:unisoFadeIn var(--dur) ease
 @keyframes unisoDialogIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes unisoFadeIn{from{opacity:0}to{opacity:1}}
 .drawer{transition:transform var(--dur-slow) var(--ease-out)}
-.drawer-backdrop,.v23-more-backdrop{transition:opacity var(--dur) ease}
-.v23-more-sheet.open{animation:unisoSheetIn var(--dur) var(--ease-out) both}
+.drawer-backdrop{transition:opacity var(--dur) ease}
 @keyframes unisoSheetIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #v22Toast{border-radius:var(--radius-md)}
 #v22Toast.show,#v22Toast.open{animation:unisoToastIn var(--dur) var(--ease-out) both}
@@ -115,7 +114,7 @@ dialog::backdrop{backdrop-filter:blur(3px);animation:unisoFadeIn var(--dur) ease
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  #view,dialog[open],.v23-more-sheet.open{animation:none}
+  #view,dialog[open]{animation:none}
   button:active:not(:disabled),.subject-card:hover,.grade-card:hover,.dash-card:hover{transform:none}
 }
 @media(forced-colors:active){
@@ -193,7 +192,6 @@ dialog{border-radius:var(--radius-lg);padding:24px}
 button:active:not(:disabled),.tab:active,.chip:active,.nav-pill:active,.v23-bottomnav button:active{transform:scale(.97)}
 .drawer{transition:transform 260ms var(--ease-drawer)}
 dialog[open]{animation-duration:220ms}
-.v23-more-sheet.open{animation-duration:200ms}
 #v22Toast.show,#v22Toast.open{animation-duration:220ms}
 .bar-fill,.comp-progress>div{transition:none}
 @keyframes unisoCardIn{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:none}}
@@ -274,7 +272,7 @@ img,iframe,video{max-width:100%}
 dialog{width:min(560px,calc(100vw - 32px));max-height:min(88dvh,760px);overflow:auto}
 .u-badge,.chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .v23-bottomnav button span,.v23-bottomnav button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.drawer,.v23-more-sheet{overscroll-behavior:contain}
+.drawer{overscroll-behavior:contain}
 @media(max-width:760px){
   dialog{width:calc(100vw - 24px);max-height:90dvh}
   .topbar-inner{padding-left:14px;padding-right:14px}

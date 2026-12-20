@@ -30,7 +30,6 @@
       <button class="nav-pill" id="navStudy" onclick="goStudy()">Estudio</button>
       <button class="nav-pill" id="navInbox" onclick="goInbox()">Bandeja</button>
       <button class="nav-pill" id="navSearch" onclick="openSearchDlg()" aria-label="Buscar en todo (Ctrl+K)">Buscar ⌘K</button>
-      <button class="nav-pill" id="navMore" onclick="v23ToggleMore(true,this)" aria-haspopup="true" aria-expanded="false">Más <span class="v23-badge" id="v23BadgeDesk" hidden>0</span></button>
     </div>
   </div>
 </header>
@@ -54,6 +53,7 @@
 
   <div class="drawer-section">
     <div class="drawer-label">Explorar</div>
+    <button class="drawer-item" id="dNavInbox" onclick="toggleDrawer(false);goInbox()"><span>Bandeja de entrada</span><span id="dInboxCount">0</span></button>
     <button class="drawer-item" id="dNavProjects" onclick="toggleDrawer(false);goProjects()"><span>Proyectos</span><span id="dProjCount">0</span></button>
     <button class="drawer-item" id="dNavAnalytics" onclick="toggleDrawer(false);goAnalytics()"><span>Analíticas</span><span aria-hidden="true">→</span></button>
     <button class="drawer-item" id="dNavKnowledge" onclick="toggleDrawer(false);goKnowledge()"><span>Base de conocimiento</span><span id="dKbCount">0</span></button>
@@ -61,6 +61,7 @@
 
   <div class="drawer-section">
     <div class="drawer-label">Herramientas útiles</div>
+    <button class="drawer-item" onclick="toggleDrawer(false);openSearchDlg()"><span>Buscar</span><span>⌘K</span></button>
     <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span>Temporizador Pomodoro</span><span aria-hidden="true">◷</span></button>
     <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span>Deshacer último cambio</span><span>⌘Z</span></button>
     <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span>Compartir resumen</span><span aria-hidden="true">↗</span></button>
@@ -80,19 +81,8 @@
   <button type="button" data-v23nav="subjects" onclick="goSubjects()"><span class="v23-nav-ico" aria-hidden="true">▦</span><span>Materias</span></button>
   <button type="button" data-v23nav="calendar" onclick="goCalendar()"><span class="v23-nav-ico" aria-hidden="true">▤</span><span>Calendario</span></button>
   <button type="button" data-v23nav="study" onclick="goStudy()"><span class="v23-nav-ico" aria-hidden="true">✎</span><span>Estudio</span></button>
-  <button type="button" data-v23nav="more" id="v23MoreBtn" onclick="v23ToggleMore(true,this)" aria-haspopup="true" aria-expanded="false"><span class="v23-nav-ico" aria-hidden="true">•••</span><span>Más</span><span class="v23-badge" id="v23BadgeMore" hidden>0</span></button>
+  <button type="button" data-v23nav="inbox" onclick="goInbox()"><span class="v23-nav-ico" aria-hidden="true">✉</span><span>Bandeja</span><span class="v23-badge" id="v23BadgeInbox" hidden>0</span></button>
 </nav>
-<div class="v23-more-backdrop" id="v23MoreBackdrop" onclick="v23ToggleMore(false)"></div>
-<section class="v23-more-sheet" id="v23MoreSheet" onkeydown="if(event.key==='Escape')v23ToggleMore(false)" role="dialog" aria-modal="false" aria-label="Más opciones">
-  <div class="v23-more-head"><strong>Más</strong><button type="button" class="icon-btn ghost" id="v23MoreClose" aria-label="Cerrar menú Más" onclick="v23ToggleMore(false)">✕</button></div>
-  <button type="button" class="v23-more-item" data-v23more="inbox" onclick="v23MoreGo('inbox')"><span>Bandeja</span><span class="v23-badge" id="v23BadgeInbox">0</span></button>
-  <button type="button" class="v23-more-item" data-v23more="search" onclick="v23MoreGo('search')"><span>Buscar</span><span aria-hidden="true">⌘K</span></button>
-  <button type="button" class="v23-more-item" data-v23more="projects" onclick="v23MoreGo('projects')"><span>Proyectos</span><span aria-hidden="true">→</span></button>
-  <button type="button" class="v23-more-item" data-v23more="analytics" onclick="v23MoreGo('analytics')"><span>Analíticas</span><span aria-hidden="true">→</span></button>
-  <button type="button" class="v23-more-item" data-v23more="knowledge" onclick="v23MoreGo('knowledge')"><span>Conocimiento</span><span aria-hidden="true">→</span></button>
-  <button type="button" class="v23-more-item" data-v23more="pomodoro" onclick="v23MoreGo('pomodoro')"><span>Pomodoro</span><span aria-hidden="true">◷</span></button>
-  <button type="button" class="v23-more-item" data-v23more="settings" onclick="v23MoreGo('settings')"><span>Ajustes</span><span aria-hidden="true">⚙</span></button>
-</section>
 
 
 <dialog id="subjectDlg">

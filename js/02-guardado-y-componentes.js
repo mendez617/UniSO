@@ -173,7 +173,7 @@ function applyChromeV18(){
   $('semBadge').textContent=curSemObj().name;
   $('themeLabel').textContent=db.settings.theme==='light'?'Claro':'Oscuro';
   [['navCalendar','calendar'],['navInbox','inbox'],['navStudy','study'],['dNavProjects','projects'],
-   ['dNavAnalytics','analytics'],['dNavKnowledge','knowledge']]
+   ['dNavAnalytics','analytics'],['dNavKnowledge','knowledge'],['dNavInbox','inbox']]
     .forEach(([id,p])=>{const el=$(id);if(el)el.classList.toggle('on',view.page===p)});
   const projEl=$('dProjCount');
   if(projEl)projEl.textContent=(db.projects||[]).filter(p=>f4InSem(p)&&p.status!=='completado').length;

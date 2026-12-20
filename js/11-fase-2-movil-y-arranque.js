@@ -1,6 +1,6 @@
 /* =====================================================================
    UniSO v23 · FASE 2 (esquema 6 intacto, Fase 1 conservada):
-   nav inferior móvil + hoja Más, Hoy vertical, rutas hash,
+   nav inferior móvil con Bandeja directa, Hoy vertical, rutas hash,
    táctiles/texto móvil y «Recordarme después» en Activar semestre.
    Sin alert/confirm/prompt nuevos: toast con Deshacer donde aplica.
    ===================================================================== */
@@ -9,8 +9,8 @@ const V23_HASH={'inicio':'home','materias':'subjects','calendario':'calendar','b
 const V23_TABS=['resumen','tareas-examenes','apuntes','estudio','calificaciones','recursos','actividad','constancias','avisos','tareas','horario'];
 const V23_TAB_REDIRECT={tareas:'tareas-examenes',examenes:'tareas-examenes',temario:'estudio',repaso:'estudio',proyectos:'estudio',horario:'recursos'};
 const V23_ACT_TABS=['resumen','actividad','constancias','avisos','tareas','apuntes','recursos','horario'];
-const V23_SECONDARY=['inbox','search','projects','analytics','knowledge'];
-let _v23IgnoreHash=null,_v23FromHash=false,_v23MoreReturn=null;
+const V23_SECONDARY=['search','projects','analytics','knowledge']; /* viven en el cajón ☰, sin pestaña Más */
+let _v23IgnoreHash=null,_v23FromHash=false;
 function v23RouteForView(){
   if(view.page==='subject'&&view.subjectId){
     const s=subj(view.subjectId);
@@ -66,43 +66,18 @@ function v23ApplyHash(){
 }
 function v23SyncChrome(){
   const page=view.page;
-  const navKey=page==='subject'?'subjects':V23_SECONDARY.includes(page)?'more':page;
+  const navKey=page==='subject'?'subjects':page;
   (document.querySelectorAll?document.querySelectorAll('[data-v23nav]'):[]).forEach(b=>{
     const on=b.dataset&&b.dataset.v23nav===navKey;
     b.classList.toggle('on',!!on);
     if(on)b.setAttribute('aria-current','page');else if(b.removeAttribute)b.removeAttribute('aria-current');
   });
-  (document.querySelectorAll?document.querySelectorAll('[data-v23more]'):[]).forEach(b=>{
-    b.classList.toggle('on',!!(b.dataset&&b.dataset.v23more===page));
-  });
-  const desk=$('navMore');
-  if(desk)desk.classList.toggle('on',V23_SECONDARY.includes(page));
   const n=inboxSem().length;
-  [['v23BadgeMore',true],['v23BadgeDesk',true],['v23BadgeInbox',false]].forEach(([id,hideZero])=>{
+  [['v23BadgeInbox',true],['dInboxCount',false]].forEach(([id,hideZero])=>{
     const el=$(id);if(!el)return;
     el.textContent=String(n);
     if(hideZero)el.hidden=n===0;
   });
-}
-function v23ToggleMore(open,opener){
-  const sheet=$('v23MoreSheet'),back=$('v23MoreBackdrop');
-  if(sheet&&sheet.classList)sheet.classList.toggle('open',!!open);
-  if(back&&back.classList)back.classList.toggle('open',!!open);
-  ['v23MoreBtn','navMore'].forEach(id=>{const b=$(id);if(b&&b.setAttribute)b.setAttribute('aria-expanded',open?'true':'false')});
-  if(open){
-    _v23MoreReturn=opener||null;v23SyncChrome();
-    const c=$('v23MoreClose');if(c&&c.focus)setTimeout(()=>c.focus(),30);
-  }else if(_v23MoreReturn&&_v23MoreReturn.focus){_v23MoreReturn.focus();_v23MoreReturn=null}
-}
-function v23MoreGo(dest){
-  v23ToggleMore(false);
-  if(dest==='inbox')goInbox();
-  else if(dest==='search')goSearch();
-  else if(dest==='projects')goProjects();
-  else if(dest==='analytics')goAnalytics();
-  else if(dest==='knowledge')goKnowledge();
-  else if(dest==='pomodoro')openFocus();
-  else if(dest==='settings')openSettings();
 }
 function v23ToggleWeek(btn){
   const w=$('v23Week');if(!w)return;
