@@ -691,9 +691,10 @@ function noteDocumentView(n,s){
         </select></label>
       <span class="meta sheet-saved">${n.locked?'🔒 Bloqueado':'Guardado automático'}</span>
       <span class="meta sheet-count" id="noteWordCount"></span>
+      <button type="button" class="small primary sheet-export-btn" title="Exportar apunte" aria-label="Exportar apunte" onclick="openNoteExport('${n.id}')">⇪ Exportar</button>
       <button class="small sheet-pin" onclick="togglePin('${n.id}')">${n.pinned?'Fijado':'Fijar'}</button>
       <details class="sheet-menu">
-        <summary class="small sheet-menu-btn" title="Más opciones" aria-label="Más opciones">···</summary>
+        <summary class="small sheet-menu-btn" title="Menú del apunte" aria-label="Menú del apunte">··· Menú</summary>
         <div class="sheet-menu-panel">
           ${noteMenuHtml(n,s)}
           ${f4NoteMetaHtml(n,s)}
