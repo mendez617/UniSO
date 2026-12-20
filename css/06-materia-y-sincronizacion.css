@@ -40,3 +40,85 @@ body:not(.light) .ev.ev-institucional{--ev-bg:rgba(217,154,22,.28);--ev-edge:#e3
 #syncBadge{font-size:11.5px;color:var(--mut);white-space:nowrap}
 #syncBadge.err{color:var(--warn,#fbbf24)}
 .sync-steps{margin:8px 0;padding-left:20px;line-height:1.6}
+
+/* ===== Pulido visual: jerarquía, tokens, accesibilidad y movimiento =====
+   Solo apariencia/sensación. No cambia lógica, datos ni funciones. */
+:root{
+  --radius-sm:10px;--radius-md:14px;--radius-lg:18px;
+  --space-1:6px;--space-2:10px;--space-3:14px;--space-4:18px;--space-5:24px;
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-soft:cubic-bezier(.4,0,.2,1);
+  --dur-fast:140ms;--dur:220ms;--dur-slow:340ms;
+  --focus-ring:0 0 0 3px var(--bg),0 0 0 6px var(--brand);
+  --card-shadow:0 1px 2px rgba(0,0,0,.16),0 10px 28px rgba(0,0,0,.10);
+}
+body.light{--card-shadow:0 1px 2px rgba(20,20,30,.05),0 12px 30px rgba(20,20,30,.07)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{text-rendering:optimizeLegibility}
+::selection{background:var(--accent);color:var(--on-accent)}
+main{padding-top:var(--space-5)}
+.page-head{margin-bottom:var(--space-5);align-items:center}
+.page-head h1{text-wrap:balance}
+.page-sub{line-height:1.5;max-width:68ch}
+.section-head{margin:var(--space-5) 0 var(--space-3)}
+.section-head:first-child{margin-top:0}
+.section-head h2{font-size:18px;line-height:1.25}
+.meta,.u-meta{line-height:1.5}
+.card-box,.dash-card,.stat,.status-banner,.home-now,.item,.subject-card,.grade-card,.empty{
+  border-radius:var(--radius-md);box-shadow:var(--card-shadow);
+  transition:border-color var(--dur) var(--ease-soft),transform var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-soft),background-color var(--dur) var(--ease-soft);
+}
+button,.tab,.chip,.nav-pill,.drawer-item,.v23-bottomnav button,.v23-more-item,.f4-linkbtn{
+  transition:background-color var(--dur-fast) var(--ease-soft),border-color var(--dur-fast) var(--ease-soft),color var(--dur-fast) var(--ease-soft),opacity var(--dur-fast) var(--ease-soft),transform var(--dur-fast) var(--ease-out),box-shadow var(--dur) var(--ease-soft);
+}
+button:active:not(:disabled),.tab:active,.chip:active,.nav-pill:active,.v23-bottomnav button:active{transform:scale(.975)}
+button:disabled{cursor:not-allowed;opacity:.55}
+button.primary{box-shadow:0 8px 20px rgba(0,0,0,.18)}
+input,select,textarea{transition:border-color var(--dur-fast) var(--ease-soft),box-shadow var(--dur-fast) var(--ease-soft),background-color var(--dur-fast) var(--ease-soft)}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid transparent;outline-offset:2px;box-shadow:var(--focus-ring);
+}
+a{text-underline-offset:3px;text-decoration-thickness:1px}
+#view{animation:unisoViewIn var(--dur-slow) var(--ease-out) both}
+@keyframes unisoViewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+dialog[open]{animation:unisoDialogIn var(--dur) var(--ease-out) both}
+dialog::backdrop{backdrop-filter:blur(3px);animation:unisoFadeIn var(--dur) ease both}
+@keyframes unisoDialogIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes unisoFadeIn{from{opacity:0}to{opacity:1}}
+.drawer{transition:transform var(--dur-slow) var(--ease-out)}
+.drawer-backdrop,.v23-more-backdrop{transition:opacity var(--dur) ease}
+.v23-more-sheet.open{animation:unisoSheetIn var(--dur) var(--ease-out) both}
+@keyframes unisoSheetIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#v22Toast{border-radius:var(--radius-md)}
+#v22Toast.show,#v22Toast.open{animation:unisoToastIn var(--dur) var(--ease-out) both}
+@keyframes unisoToastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.bar-fill,.comp-progress>div{transition:width var(--dur-slow) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .subject-card:hover,.grade-card:hover,.dash-card:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+  .item:hover,.card-box:hover{border-color:var(--border-strong)}
+  button:hover:not(:disabled){border-color:var(--border-strong)}
+  button.primary:hover:not(:disabled){opacity:1;filter:brightness(1.06)}
+}
+@media(max-width:760px){
+  main{padding-top:18px}
+  .page-head{margin-bottom:18px;align-items:flex-start}
+  .page-head h1{font-size:clamp(26px,8vw,32px)}
+  .section-head{margin-top:20px}
+  .card-box,.dash-card,.stat,.status-banner,.home-now,.item{padding:15px}
+  .subject-card{min-height:0;padding:16px}
+  .v23-bottomnav{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px) saturate(1.2)}
+  .v23-bottomnav button{border-radius:14px}
+  dialog{border-radius:var(--radius-lg)}
+  #aiBtn{box-shadow:0 12px 28px rgba(0,0,0,.28)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #view,dialog[open],.v23-more-sheet.open{animation:none}
+  button:active:not(:disabled),.subject-card:hover,.grade-card:hover,.dash-card:hover{transform:none}
+}
+@media(forced-colors:active){
+  button,input,select,textarea,.card-box,.item,.subject-card{forced-color-adjust:auto}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid Highlight;box-shadow:none}
+}
