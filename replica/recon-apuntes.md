@@ -34,3 +34,27 @@ Se reconstruye la experiencia/funciones, nunca código, assets, logo ni textos p
   cómodas (formato / hoja) con wrap, sin desborde en escritorio ni móvil.
 - QA: prueba de parser/XSS con el caso de la captura; sintaxis JS; build dist;
   v22 14/15 y v26 9/10 (fallos preexistentes por respaldos borrados).
+
+## Diff 2026-12-20 — capturas FreeNotes de Luis (celular + Mac)
+Fuentes: capturas App Store FreeNotes (anotar PDF, notas bonitas, lienzo
+infinito/zoom, modo oscuro) y descripción Mac. Clean-room: experiencia y
+funciones, sin código/assets/logo/textos propietarios.
+- Barra superior flotante tipo píldora: volver, deshacer/rehacer, añadir
+  texto, zoom por porcentajes (50–200%), guardado, contador, fijar, ···.
+- Riel vertical lateral (izquierda en Mac, derecha en celular): texto,
+  lápiz, resaltado, borrador, imagen, pegatinas, formas, ajustes de hoja,
+  modo oscuro de hoja.
+- Imágenes insertadas donde está el cursor, flotantes, movibles y
+  redimensionables (dedo/lápiz/mouse y teclado); pegatinas y formas igual.
+- Tinta vectorial sobre la hoja con dedo/lápiz/mouse: lápiz, resaltador
+  translúcido, borrador por trazo, deshacer trazo, borrar tinta.
+- Papel: blanco, líneas, cuadrícula, puntos y Cornell; color de hoja con
+  modo oscuro real de hoja.
+- Datos schema 6: bloques existentes + campos opcionales layout/obj/ink,
+  saneados al importar (posiciones/tamaños/colores/trazos recortados).
+- QA Chromium real 1440 y 390: píldora+riel, 3 objetos, tinta, sin marcas
+  [align], sin desborde; arrastre de objeto, trazo nuevo y zoom 125%
+  verificados en ambos tamaños.
+- Límites: sin anotación PDF completa, sin audio, sin OCR/reconocimiento,
+  sin sincronización nueva, pegatinas emoji propias, zoom 50–200% (no
+  lienzo infinito 10–1000%).

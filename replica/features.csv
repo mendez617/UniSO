@@ -14,3 +14,14 @@ Navegador dividido,editor,could,yes,skip,decision previa
 Alineacion repetida sin marcas,editor,must,yes,yes,fix captura 2026-12-20
 Tareas checkbox real,editor,must,yes,yes,clic y teclado
 Ribbon dos filas sin desborde,editor,must,yes,yes,escritorio y movil
+Barra superior pildora,editor,must,yes,yes,volver undo redo zoom fijar menu
+Riel vertical herramientas,editor,must,yes,yes,izquierda Mac derecha celular
+Imagen en cursor movible redimensionable,editor,must,yes,yes,layout schema6
+Pegatinas movibles redimensionables,editor,should,yes,yes,emoji propios
+Formas movibles redimensionables,editor,should,yes,yes,rect circulo linea flecha estrella palomita
+Tinta sobre hoja dedo lapiz mouse,editor,must,yes,yes,vectorial borrador por trazo
+Zoom porcentajes,editor,must,yes,partial,50-200 no 10-1000
+Papel Cornell,editor,should,yes,yes,
+Modo oscuro de hoja,editor,should,yes,yes,tint oscuro patrones visibles
+Anotar PDF completo,editor,could,yes,skip,limite honesto
+Audio y OCR,editor,could,yes,skip,limite honesto

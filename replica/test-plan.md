@@ -5,3 +5,9 @@
 - F02-E2 XSS: <script> y enlace javascript: quedan como texto seguro.
 - F03-H1 Ribbon escritorio/móvil: dos filas, sin corte ni scroll horizontal.
 - F03-E1 Hoja/papel/color/letra/zoom siguen ajustables; datos schema 6 intactos.
+
+## Diff FreeNotes capturas
+- Chromium 1440/390 con semilla Cornell: píldora, riel, objetos, tinta,
+  sin marcas, sin desborde horizontal.
+- Interacción: arrastrar imagen, dibujar trazo, zoom 125% y volver a 100%.
+- Parser/XSS existente y suites v22 14/15, v26 9/10 (fallos preexistentes).

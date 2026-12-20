@@ -91,12 +91,12 @@ const NOTE_FONTS=['sans','serif','mono','manuscrita'];
 function noteSheetPrefs(id){
   let all={};try{all=JSON.parse(localStorage.getItem(NOTE_SHEET_KEY)||'{}')}catch(e){}
   const p=all[id]||{};
-  return {paper:['blanco','lineas','cuadricula','puntos'].includes(p.paper)?p.paper:'blanco',
+  return {paper:['blanco','lineas','cuadricula','puntos','cornell'].includes(p.paper)?p.paper:'blanco',
     tint:NOTE_TINTS.includes(p.tint)?p.tint:'blanco',
     fontFamily:NOTE_FONTS.includes(p.fontFamily)?p.fontFamily:'sans',
     leading:[1.4,1.75,2.1].includes(+p.leading)?+p.leading:1.75,
     width:Math.min(1150,Math.max(620,+p.width||900)),
-    zoom:Math.min(140,Math.max(75,+p.zoom||100)),
+    zoom:Math.min(200,Math.max(50,+p.zoom||100)),
     font:Math.min(22,Math.max(13,+p.font||16))};
 }
 function noteSheetSet(id,key,val){
@@ -109,6 +109,260 @@ function noteSheetStep(id,key,delta){
   const p=noteSheetPrefs(id);
   noteSheetSet(id,key,p[key]+delta);
 }
+
+/* ===== Diff FreeNotes: objetos flotantes + tinta sobre la hoja =====
+   Compatibilidad schema 6: se reutilizan bloques existentes con campos
+   opcionales. Imagen = type image + layout; pegatina/forma = type text +
+   obj; tinta = type text vacío + ink. Versiones anteriores ignoran los
+   campos extra y el contenido de texto sigue intacto. Coordenadas: x/ancho
+   como fracción de la hoja, y como px base a 900px de ancho, para que el
+   objeto no se mueva al cambiar zoom o tamaño de pantalla. */
+let noteTool='text';
+let notePen={color:'#111111',width:3};
+let noteSelObj=null;
+let noteCursor={x:.5,y:220};
+let noteInkDrag=null;
+let noteObjDrag=null;
+const NOTE_STICKERS=['⭐','📌','💡','✅','❗','❓','🔥','🎯','📚','🧠','✏️','🌸','🐾','💜','🩵','🍀','☀️','🌙','⚡','🎨'];
+const NOTE_SHAPES=[['rect','Rectángulo'],['circle','Círculo'],['line','Línea'],['arrow','Flecha'],['star','Estrella'],['check','Palomita']];
+function noteClamp(v,a,b){v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a}
+function noteLayout(b){
+  const l=(b&&b.layout)||{};
+  return {x:noteClamp(l.x,0,.95),y:noteClamp(l.y,0,20000),w:noteClamp(l.w,.06,1)};
+}
+function noteIsInk(b){return !!(b&&b.type==='text'&&b.ink&&Array.isArray(b.ink.strokes))}
+function noteIsObject(b){
+  return !!(b&&((b.type==='image'&&b.layout)||(b.type==='text'&&b.obj&&['sticker','shape'].includes(b.obj.kind))));
+}
+function notePageEl(){return document.querySelector('.sheet-page')}
+function noteCursorCapture(){
+  try{
+    const sel=window.getSelection(),page=notePageEl();
+    if(!sel||!sel.rangeCount||!page)return;
+    const r=sel.getRangeAt(0).getBoundingClientRect(),pr=page.getBoundingClientRect();
+    if(!pr.width||(!r.width&&!r.height&&!r.top))return;
+    noteCursor={x:noteClamp((r.left-pr.left)/pr.width,0,1),
+      y:noteClamp((r.top-pr.top)/pr.width*900,40,20000)};
+  }catch(e){}
+}
+function noteInsertObject(id,block){
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  n.blocks=n.blocks||[];n.blocks.push(block);
+  noteSelObj=n.blocks.length-1;n.updatedAt=new Date().toISOString();
+  save();render();
+}
+function noteAddSticker(id,emoji){
+  if(!NOTE_STICKERS.includes(emoji))return;
+  noteInsertObject(id,{type:'text',text:emoji,
+    obj:{kind:'sticker',emoji},
+    layout:{x:noteClamp(noteCursor.x-.05,0,.9),y:noteCursor.y,w:.11}});
+}
+function noteAddShape(id,kind){
+  if(!NOTE_SHAPES.some(s=>s[0]===kind))return;
+  noteInsertObject(id,{type:'text',text:'',
+    obj:{kind:'shape',shape:kind,color:notePen.color},
+    layout:{x:noteClamp(noteCursor.x-.11,0,.78),y:noteCursor.y,w:kind==='line'||kind==='arrow'?.34:.22}});
+}
+function noteShapeSvg(shape,color){
+  const c=/^#[0-9a-f]{6}$/i.test(color||'')?color:'#111111';
+  const common='fill="none" stroke="'+c+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+  if(shape==='circle')return '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="50" rx="44" ry="40" '+common+'/></svg>';
+  if(shape==='line')return '<svg viewBox="0 0 100 40" aria-hidden="true"><path d="M4 30 C30 8 70 34 96 12" '+common+'/></svg>';
+  if(shape==='arrow')return '<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M6 48 C38 18 66 42 90 16 M76 12 L92 14 L88 30" '+common+'/></svg>';
+  if(shape==='star')return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 38 L96 39 L69 60 L79 94 L50 74 L21 94 L31 60 L4 39 L38 38 Z" fill="'+c+'" fill-opacity=".22" stroke="'+c+'" stroke-width="4" stroke-linejoin="round"/></svg>';
+  if(shape==='check')return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 55 L40 82 L90 18" '+common+' stroke-width="9"/></svg>';
+  return '<svg viewBox="0 0 100 80" aria-hidden="true"><rect x="6" y="8" width="88" height="64" rx="8" fill="'+c+'" fill-opacity=".12" stroke="'+c+'" stroke-width="5"/></svg>';
+}
+function noteObjectHtml(n,b,j){
+  const l=noteLayout(b),sel=noteSelObj===j;
+  let inner='';
+  if(b.type==='image'){
+    const src=(typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'';
+    inner='<img alt="Imagen del apunte" draggable="false" src="'+esc(src)+'">';
+  }else if(b.obj.kind==='sticker'){
+    inner='<span class="sheet-sticker-emoji" aria-hidden="true">'+esc(NOTE_STICKERS.includes(b.obj.emoji)?b.obj.emoji:'⭐')+'</span>';
+  }else inner=noteShapeSvg(b.obj.shape,b.obj.color);
+  return '<div class="sheet-obj'+(sel?' selected':'')+'" data-obj="'+j+'" role="button" tabindex="0" aria-label="Objeto del apunte" '
+    +'style="left:'+(l.x*100)+'%;top:calc('+(l.y/9)+'% * 0 + '+(l.y)+'px * var(--sheet-scale,1));width:'+(l.w*100)+'%" '
+    +'onpointerdown="noteObjDown(event,\''+n.id+'\','+j+')" onkeydown="noteObjKey(event,\''+n.id+'\','+j+')">'
+    +inner
+    +('<button type="button" class="sheet-obj-del" title="Eliminar objeto" aria-label="Eliminar objeto" onpointerdown="event.stopPropagation()" onclick="noteObjDelete(\''+n.id+'\','+j+')">✕</button>'
+      +'<span class="sheet-obj-resize" title="Cambiar tamaño" aria-hidden="true" onpointerdown="noteObjResizeDown(event,\''+n.id+'\','+j+')"></span>')
+    +'</div>';
+}
+function noteObjSelect(j){
+  noteSelObj=j;
+  document.querySelectorAll('.sheet-obj').forEach(el=>el.classList.toggle('selected',+el.dataset.obj===j));
+}
+function noteObjDown(e,id,j){
+  if(noteTool==='pen'||noteTool==='highlight'||noteTool==='eraser')return;
+  const el=e.currentTarget,page=notePageEl();if(!page)return;
+  e.preventDefault();e.stopPropagation();noteObjSelect(j);
+  const n=db.notes.find(x=>x.id===id);if(!n||!n.blocks[j])return;
+  const l=noteLayout(n.blocks[j]),pr=page.getBoundingClientRect();
+  noteObjDrag={id,j,mode:'move',startX:e.clientX,startY:e.clientY,orig:l,pageW:pr.width};
+  el.setPointerCapture&&e.pointerId!=null&&el.setPointerCapture(e.pointerId);
+  el.onpointermove=noteObjMove;el.onpointerup=noteObjUp;el.onpointercancel=noteObjUp;
+}
+function noteObjResizeDown(e,id,j){
+  e.preventDefault();e.stopPropagation();
+  const el=e.currentTarget.closest('.sheet-obj'),page=notePageEl();if(!el||!page)return;
+  const n=db.notes.find(x=>x.id===id);if(!n||!n.blocks[j])return;
+  noteObjDrag={id,j,mode:'resize',startX:e.clientX,startY:e.clientY,orig:noteLayout(n.blocks[j]),pageW:page.getBoundingClientRect().width};
+  el.setPointerCapture&&e.pointerId!=null&&el.setPointerCapture(e.pointerId);
+  el.onpointermove=noteObjMove;el.onpointerup=noteObjUp;el.onpointercancel=noteObjUp;
+}
+function noteObjMove(e){
+  if(!noteObjDrag)return;
+  const d=noteObjDrag,el=document.querySelector('.sheet-obj[data-obj="'+d.j+'"]');if(!el)return;
+  const dx=(e.clientX-d.startX)/d.pageW,dy=(e.clientY-d.startY)/d.pageW*900;
+  if(d.mode==='move'){
+    el.style.left=(noteClamp(d.orig.x+dx,0,.97)*100)+'%';
+    el.style.top='calc('+(noteClamp(d.orig.y+dy,0,20000)/9)+'cqw)';
+  }else{
+    el.style.width=(noteClamp(d.orig.w+dx,.06,1)*100)+'%';
+  }
+}
+function noteObjUp(e){
+  if(!noteObjDrag)return;
+  const d=noteObjDrag,el=document.querySelector('.sheet-obj[data-obj="'+d.j+'"]');
+  const n=db.notes.find(x=>x.id===d.id);
+  if(n&&n.blocks[d.j]&&el){
+    const dx=(e.clientX-d.startX)/d.pageW,dy=(e.clientY-d.startY)/d.pageW*900;
+    if(d.mode==='move')n.blocks[d.j].layout={x:noteClamp(d.orig.x+dx,0,.97),y:noteClamp(d.orig.y+dy,0,20000),w:d.orig.w};
+    else n.blocks[d.j].layout={x:d.orig.x,y:d.orig.y,w:noteClamp(d.orig.w+dx,.06,1)};
+    n.updatedAt=new Date().toISOString();save();
+  }
+  noteObjDrag=null;
+  if(el){el.onpointermove=null;el.onpointerup=null;el.onpointercancel=null}
+}
+function noteObjDelete(id,j){
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  n.blocks.splice(j,1);noteSelObj=null;n.updatedAt=new Date().toISOString();save();render();
+}
+function noteObjKey(e,id,j){
+  const n=db.notes.find(x=>x.id===id);if(!n||!n.blocks[j])return;
+  const l=noteLayout(n.blocks[j]),step=e.shiftKey?.05:.01;let used=true;
+  if(e.key==='ArrowLeft')l.x=noteClamp(l.x-step,0,.97);
+  else if(e.key==='ArrowRight')l.x=noteClamp(l.x+step,0,.97);
+  else if(e.key==='ArrowUp')l.y=noteClamp(l.y-step*900,0,20000);
+  else if(e.key==='ArrowDown')l.y=noteClamp(l.y+step*900,0,20000);
+  else if(e.key==='+'||e.key==='=')l.w=noteClamp(l.w+.02,.06,1);
+  else if(e.key==='-')l.w=noteClamp(l.w-.02,.06,1);
+  else if(e.key==='Delete'||e.key==='Backspace'){noteObjDelete(id,j);return}
+  else used=false;
+  if(used){e.preventDefault();n.blocks[j].layout=l;n.updatedAt=new Date().toISOString();save();render();
+    setTimeout(()=>{const el=document.querySelector('.sheet-obj[data-obj="'+j+'"]');if(el)el.focus()},30)}
+}
+/* Tinta: trazos vectoriales sobre la hoja (dedo/lápiz/mouse). */
+function noteInkBlock(n,create){
+  n.blocks=n.blocks||[];
+  let b=n.blocks.find(noteIsInk);
+  if(!b&&create){b={type:'text',text:'',ink:{strokes:[]}};n.blocks.push(b)}
+  return b||null;
+}
+function noteInkDraw(id){
+  const page=notePageEl(),cv=document.querySelector('.sheet-ink');if(!page||!cv)return;
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=page.clientWidth,h=Math.max(page.scrollHeight,page.clientHeight);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  cv.style.width=w+'px';cv.style.height=h+'px';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr*w/900,0,0,dpr*w/900,0,0);
+  ctx.clearRect(0,0,900,h/(w/900));ctx.lineCap='round';ctx.lineJoin='round';
+  const b=noteInkBlock(n,false);if(!b)return;
+  for(const s of b.ink.strokes){
+    if(!s.pts||!s.pts.length)continue;
+    ctx.strokeStyle=/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#111111';
+    ctx.globalAlpha=s.hl?.38:1;ctx.lineWidth=noteClamp(s.w,1,24)*(s.hl?4:1);
+    ctx.beginPath();
+    s.pts.forEach((pt,i)=>{const x=noteClamp(pt[0],0,1)*900,y=noteClamp(pt[1],0,20000);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    if(s.pts.length===1)ctx.lineTo(s.pts[0][0]*900+.1,s.pts[0][1]+.1);
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function noteInkInit(id){
+  noteInkDraw(id);
+  const page=notePageEl();if(!page||page.dataset.inkObserved)return;
+  page.dataset.inkObserved='1';
+  if(window.ResizeObserver)new ResizeObserver(()=>noteInkDraw(id)).observe(page);
+}
+function noteInkPoint(e){
+  const page=notePageEl(),r=page.getBoundingClientRect();
+  return [noteClamp((e.clientX-r.left)/r.width,0,1),noteClamp((e.clientY-r.top)/r.width*900,0,20000)];
+}
+function noteInkDown(e,id){
+  if(!['pen','highlight','eraser'].includes(noteTool))return;
+  e.preventDefault();
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  const pt=noteInkPoint(e);
+  if(noteTool==='eraser'){noteInkErase(id,pt);noteInkDrag={id,erase:true};return}
+  const b=noteInkBlock(n,true);
+  const stroke={c:noteTool==='highlight'?'#facc15':notePen.color,w:notePen.width,hl:noteTool==='highlight',pts:[pt]};
+  b.ink.strokes.push(stroke);if(b.ink.strokes.length>400)b.ink.strokes.splice(0,b.ink.strokes.length-400);
+  noteInkDrag={id,stroke};
+  e.currentTarget.setPointerCapture&&e.pointerId!=null&&e.currentTarget.setPointerCapture(e.pointerId);
+  noteInkDraw(id);
+}
+function noteInkMove(e,id){
+  if(!noteInkDrag||noteInkDrag.id!==id)return;
+  e.preventDefault();
+  const pt=noteInkPoint(e);
+  if(noteInkDrag.erase){noteInkErase(id,pt);return}
+  const pts=noteInkDrag.stroke.pts,last=pts[pts.length-1];
+  if(Math.hypot((pt[0]-last[0])*900,pt[1]-last[1])<2)return;
+  if(pts.length<1200)pts.push(pt);
+  noteInkDraw(id);
+}
+function noteInkUp(id){
+  if(!noteInkDrag)return;
+  const n=db.notes.find(x=>x.id===id);
+  if(n){n.updatedAt=new Date().toISOString();save()}
+  noteInkDrag=null;noteInkDraw(id);
+}
+function noteInkErase(id,pt){
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  const b=noteInkBlock(n,false);if(!b)return;
+  const before=b.ink.strokes.length;
+  b.ink.strokes=b.ink.strokes.filter(s=>!(s.pts||[]).some(p=>Math.hypot((p[0]-pt[0])*900,p[1]-pt[1])<26));
+  if(b.ink.strokes.length!==before)noteInkDraw(id);
+}
+function noteInkUndo(id){
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  const b=noteInkBlock(n,false);if(!b||!b.ink.strokes.length)return;
+  b.ink.strokes.pop();n.updatedAt=new Date().toISOString();save();noteInkDraw(id);
+}
+function noteInkClear(id){
+  const n=db.notes.find(x=>x.id===id);if(!n)return;
+  const b=noteInkBlock(n,false);if(!b||!b.ink.strokes.length)return;
+  if(!confirm('¿Borrar toda la tinta de esta hoja?'))return;
+  b.ink.strokes=[];n.updatedAt=new Date().toISOString();save();noteInkDraw(id);
+}
+function noteSetTool(id,tool){
+  if(tool==='highlight'){
+    const sel=window.getSelection();
+    if(sel&&String(sel).trim()&&noteActiveEditor()&&noteActiveEditor().contains(sel.anchorNode)){
+      noteFormat('highlight');tool='text';
+    }
+  }
+  noteTool=tool;
+  document.querySelectorAll('.sheet-rail-btn[data-tool]').forEach(el=>el.classList.toggle('active',el.dataset.tool===tool));
+  const cv=document.querySelector('.sheet-ink');
+  if(cv)cv.classList.toggle('active',['pen','highlight','eraser'].includes(tool));
+  const panel=$('notePenPanel');
+  if(panel)panel.style.display=['pen','highlight','eraser'].includes(tool)?'flex':'none';
+  if(tool==='text'){const el=noteActiveEditor();if(el)el.focus()}
+}
+function notePenSet(key,val){
+  notePen[key]=key==='width'?noteClamp(val,1,12):val;
+  document.querySelectorAll('.sheet-pen-dot').forEach(el=>el.classList.toggle('active',el.dataset.color===notePen.color));
+}
+function noteToggleDarkSheet(id){
+  const p=noteSheetPrefs(id);
+  noteSheetSet(id,'tint',p.tint==='oscuro'?'blanco':'oscuro');
+}
+
 let noteFocusEl=null;
 function noteTrackFocus(el){noteFocusEl=el}
 function noteActiveEditor(){
@@ -310,7 +564,16 @@ function noteRichHtml(text){
 function notePreviewHtml(n){
   let html=noteTextHtml(n.body||'');
   (n.blocks||[]).forEach((b,j)=>{
-    if(b.type==='h2')html+='<h2>'+noteInlineHtml(b.text)+'</h2>';
+    if(noteIsInk(b)){
+      const maxY=Math.max(120,...b.ink.strokes.flatMap(s=>(s.pts||[]).map(pt=>pt[1]+20)));
+      html+='<svg viewBox="0 0 900 '+Math.ceil(maxY)+'" style="width:100%;height:auto" aria-label="Tinta del apunte">'
+        +b.ink.strokes.map(s=>'<polyline fill="none" stroke="'+(/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#111111')+'" stroke-opacity="'+(s.hl?.38:1)+'" stroke-width="'+(noteClamp(s.w,1,24)*(s.hl?4:1))+'" stroke-linecap="round" stroke-linejoin="round" points="'+(s.pts||[]).map(pt=>(noteClamp(pt[0],0,1)*900)+','+noteClamp(pt[1],0,20000)).join(' ')+'"/>').join('')
+        +'</svg>';
+    }
+    else if(noteIsObject(b)&&b.type==='image')html+='<img alt="Imagen del apunte" src="'+esc((typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'')+'" style="width:'+(noteLayout(b).w*100)+'%;max-width:100%;border-radius:10px">';
+    else if(noteIsObject(b)&&b.obj.kind==='sticker')html+='<p style="font-size:44px;margin:.2em 0">'+esc(NOTE_STICKERS.includes(b.obj.emoji)?b.obj.emoji:'⭐')+'</p>';
+    else if(noteIsObject(b))html+='<div style="width:'+(noteLayout(b).w*100)+'%">'+noteShapeSvg(b.obj.shape,b.obj.color)+'</div>';
+    else if(b.type==='h2')html+='<h2>'+noteInlineHtml(b.text)+'</h2>';
     else if(b.type==='code')html+='<pre class="sheet-code"><code>'+esc(b.text)+'</code></pre>';
     else if(b.type==='callout')html+='<blockquote class="sheet-callout">'+noteTextHtml(b.text)+'</blockquote>';
     else if(b.type==='reveal'){
@@ -344,7 +607,7 @@ function noteDrawClear(){
 function noteDrawSave(){
   const cv=$('noteDrawCanvas');if(!cv||!noteDrawState)return;
   const n=db.notes.find(x=>x.id===noteDrawState.id);if(!n)return;
-  n.blocks=n.blocks||[];n.blocks.push({type:'image',src:cv.toDataURL('image/png')});
+  n.blocks=n.blocks||[];n.blocks.push({type:'image',src:cv.toDataURL('image/png'),layout:{x:.14,y:noteCursor.y,w:.72}});noteSelObj=n.blocks.length-1;
   noteDrawClose();save();render();
 }
 function noteDrawPoint(e){
@@ -367,20 +630,29 @@ function noteDrawMove(e){
   noteDrawState.last=p;
 }
 function noteDrawUp(){if(noteDrawState)noteDrawState.drawing=false}
+function noteFloatImage(id,j){
+  const n=db.notes.find(x=>x.id===id);if(!n||!n.blocks[j])return;
+  n.blocks[j].layout={x:.29,y:noteCursor.y,w:.42};noteSelObj=j;
+  n.updatedAt=new Date().toISOString();save();render();
+}
 function noteDocumentView(n,s){
   const prefs=noteSheetPrefs(n.id);
   const rich=(j,text,cls,ph)=>`<div class="sheet-rich ${cls||''}" contenteditable="true" role="textbox" aria-multiline="true"
     data-note="${n.id}" data-block="${j}" data-placeholder="${ph||''}" data-no-i18n
-    onfocus="noteTrackFocus(this)" oninput="noteRichSync(this)" onpaste="notePaste(event)">${noteRichHtml(text)}</div>`;
+    onfocus="noteTrackFocus(this);noteCursorCapture()" onkeyup="noteCursorCapture()" onclick="noteCursorCapture()"
+    oninput="noteRichSync(this)" onpaste="notePaste(event)">${noteRichHtml(text)}</div>`;
   const blocksHtml=(n.blocks||[]).map((b,j)=>{
+    if(noteIsObject(b)||noteIsInk(b))return '';
     const tools=`<div class="doc-block-tools">
       <button class="small ghost" title="Subir" onclick="moveBlock('${n.id}',${j},-1)">↑</button>
       <button class="small ghost" title="Bajar" onclick="moveBlock('${n.id}',${j},1)">↓</button>
+      ${b.type==='image'?`<button class="small ghost" title="Flotar sobre la hoja" onclick="noteFloatImage('${n.id}',${j})">Flotar</button>`:''}
       <button class="small ghost danger" title="Quitar bloque" onclick="delBlock('${n.id}',${j})">✕</button>
     </div>`;
     if(b.type==='h2')return `<div class="doc-block">${tools}<div class="sheet-rich b-h2" contenteditable="true" role="textbox"
       data-note="${n.id}" data-block="${j}" data-placeholder="Subtítulo…" data-no-i18n
-      onfocus="noteTrackFocus(this)" oninput="noteRichSync(this)" onpaste="notePaste(event)"
+      onfocus="noteTrackFocus(this);noteCursorCapture()" onkeyup="noteCursorCapture()" onclick="noteCursorCapture()"
+      oninput="noteRichSync(this)" onpaste="notePaste(event)"
       onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${noteInlineHtml(b.text)}</div></div>`;
     if(b.type==='code')return `<div class="doc-block">${tools}<textarea class="b-code" spellcheck="false" data-block="${j}"
       onfocus="noteTrackFocus(this)" oninput="updateBlockText('${n.id}',${j},this.value)" placeholder="// Código o fórmula…">${esc(b.text)}</textarea></div>`;
@@ -396,38 +668,43 @@ function noteDocumentView(n,s){
     if(b.type==='image')return `<div class="doc-block">${tools}<img alt="Imagen del apunte" src="${esc((typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))?b.src:'')}" style="max-width:100%;border-radius:10px;border:1px solid var(--border)"></div>`;
     return `<div class="doc-block">${tools}${rich(j,b.text,'b-text','Escribe aquí…')}</div>`;
   }).join('');
+  const objectsHtml=(n.blocks||[]).map((b,j)=>noteIsObject(b)?noteObjectHtml(n,b,j):'').join('');
   const tb=(label,title,fn)=>`<button type="button" class="sheet-tool" title="${title}" aria-label="${title}" onmousedown="event.preventDefault()" onclick="${fn}">${label}</button>`;
-  const sel=(label,key,opts)=>`<label class="sheet-ctl"><span>${label}</span>
+  const rail=(tool,icon,title)=>`<button type="button" class="sheet-rail-btn ${noteTool===tool?'active':''}" data-tool="${tool}" title="${title}" aria-label="${title}" onclick="noteSetTool('${n.id}','${tool}')">${icon}</button>`;
+  const sel=(label,key,opts)=>`<label class="sheet-ctl sheet-ctl-stack"><span>${label}</span>
     <select onchange="noteSheetSet('${n.id}','${key}',this.value)">
       ${opts.map(([v,l])=>`<option value="${v}" ${String(prefs[key])===String(v)?'selected':''}>${l}</option>`).join('')}
     </select></label>`;
-  setTimeout(()=>noteWordCount(n.id),30);
+  setTimeout(()=>{noteWordCount(n.id);noteInkInit(n.id)},40);
   return `<div class="doc-shell sheet-shell">
-    <div class="doc-toolbar sheet-topbar">
-      <button class="ghost small" onclick="ui.openNote=null;render()">← ${esc(s.name)}</button>
-      <span class="meta sheet-saved">Guardado automático</span>
-      <span class="meta" id="noteWordCount"></span>
-      <div class="row">
-        <button class="small" onclick="togglePin('${n.id}')">${n.pinned?'Fijado':'Fijar'}</button>
-        <details class="sheet-menu">
-          <summary class="small sheet-menu-btn" title="Más opciones" aria-label="Más opciones">···</summary>
-          <div class="sheet-menu-panel">
-            <div class="row" style="margin-bottom:10px">
-              <button class="small" onclick="copyNoteMd('${n.id}')">Copiar MD</button>
-              <button class="small" onclick="downloadNoteMd('${n.id}')">Descargar .md</button>
-              <button class="small" onclick="printNote('${n.id}')">Imprimir</button>
-            </div>
-            ${f4NoteMetaHtml(n,s)}
-          </div>
-        </details>
-      </div>
-    </div>
-
-    <div class="sheet-toolbar" role="toolbar" aria-label="Formato del apunte">
-      <div class="sheet-row sheet-row-format">
+    <div class="sheet-pillbar" role="toolbar" aria-label="Herramientas de apunte">
+      <button class="sheet-pill-btn" title="Volver" aria-label="Volver" onclick="ui.openNote=null;render()">←</button>
+      <span class="sheet-pill-title">${esc(s.name)}</span>
+      <span class="sheet-pill-sep"></span>
       ${tb('↩','Deshacer',"noteCmd('undo')")}
       ${tb('↪','Rehacer',"noteCmd('redo')")}
-      <span class="sheet-sep"></span>
+      <button type="button" class="sheet-tool" title="Añadir texto" aria-label="Añadir texto" onclick="addDocBlock('${n.id}','text')">＋</button>
+      <label class="sheet-ctl sheet-zoom-ctl"><span>Zoom</span>
+        <select aria-label="Zoom" onchange="noteSheetSet('${n.id}','zoom',+this.value)">
+          ${[50,75,100,125,150,200].map(z=>`<option value="${z}" ${prefs.zoom===z?'selected':''}>${z}%</option>`).join('')}
+        </select></label>
+      <span class="meta sheet-saved">Guardado automático</span>
+      <span class="meta sheet-count" id="noteWordCount"></span>
+      <button class="small sheet-pin" onclick="togglePin('${n.id}')">${n.pinned?'Fijado':'Fijar'}</button>
+      <details class="sheet-menu">
+        <summary class="small sheet-menu-btn" title="Más opciones" aria-label="Más opciones">···</summary>
+        <div class="sheet-menu-panel">
+          <div class="row" style="margin-bottom:10px">
+            <button class="small" onclick="copyNoteMd('${n.id}')">Copiar MD</button>
+            <button class="small" onclick="downloadNoteMd('${n.id}')">Descargar .md</button>
+            <button class="small" onclick="printNote('${n.id}')">Imprimir</button>
+          </div>
+          ${f4NoteMetaHtml(n,s)}
+        </div>
+      </details>
+    </div>
+
+    <div class="sheet-formatbar" role="toolbar" aria-label="Formato del apunte">
       ${tb('Título','Título',"noteFormat('block:H2')")}
       ${tb('Subtítulo','Subtítulo',"noteFormat('block:H3')")}
       ${tb('Párrafo','Párrafo',"noteFormat('block:P')")}
@@ -452,54 +729,67 @@ function noteDocumentView(n,s){
       ${tb('&lt;/&gt;','Código',`noteConvertBlock('${n.id}','code')`)}
       ${tb('Nota','Nota destacada',`noteConvertBlock('${n.id}','callout')`)}
       ${tb('Repaso','Repaso oculto',`addRevealBlock('${n.id}')`)}
-      <label class="sheet-tool sheet-img" title="Imagen">Imagen<input type="file" accept="image/*" hidden onchange="addImage('${n.id}',this)"></label>
-      ${tb('✎','Dibujar',`noteDrawOpen('${n.id}')`)}
-      <details class="sheet-menu sheet-stickers">
-        <summary class="sheet-tool" title="Pegatinas" aria-label="Pegatinas">☺</summary>
-        <div class="sheet-sticker-panel">${['⭐','📌','💡','✅','❗','❓','🔥','🎯','📚','🧠','✏️','🌸','🐾','💜','🩵','🍀'].map(e=>`<button type="button" class="sheet-tool" onmousedown="event.preventDefault()" onclick="noteInsertText('${e} ')">${e}</button>`).join('')}</div>
-      </details>
-      </div>
-      <div class="sheet-row sheet-row-sheet">
-      ${sel('Hoja','width',[[680,'Estrecha'],[794,'A4'],[816,'Carta'],[900,'Ancha'],[1050,'Extra ancha']])}
-      ${sel('Papel','paper',[['blanco','Blanco'],['lineas','Líneas'],['cuadricula','Cuadrícula'],['puntos','Puntos']])}
-      ${sel('Color de hoja','tint',[['blanco','Blanco'],['crema','Crema'],['rosa','Rosa'],['celeste','Celeste'],['menta','Menta'],['oscuro','Oscuro']])}
-      ${sel('Letra','fontFamily',[['sans','Sans'],['serif','Serif'],['mono','Mono'],['manuscrita','Manuscrita']])}
-      ${sel('Interlineado','leading',[[1.4,'Compacto'],[1.75,'Normal'],[2.1,'Amplio']])}
-      <label class="sheet-ctl"><span>Ancho</span>
-        <input type="range" min="620" max="1150" step="10" value="${prefs.width}" onchange="noteSheetSet('${n.id}','width',+this.value)"></label>
-      <span class="sheet-ctl"><span>Zoom</span>
-        <button type="button" class="sheet-tool" title="Alejar" onclick="noteSheetStep('${n.id}','zoom',-10)">−</button>
-        <span class="meta">${prefs.zoom}%</span>
-        <button type="button" class="sheet-tool" title="Acercar" onclick="noteSheetStep('${n.id}','zoom',10)">+</button></span>
-      <span class="sheet-ctl"><span>Tamaño</span>
-        <button type="button" class="sheet-tool" title="Letra más chica" onclick="noteSheetStep('${n.id}','font',-1)">A−</button>
-        <button type="button" class="sheet-tool" title="Letra más grande" onclick="noteSheetStep('${n.id}','font',1)">A+</button></span>
-      </div>
     </div>
 
-    <div class="sheet-scroll">
-    <article class="doc-page sheet-page paper-${prefs.paper} tint-${prefs.tint} font-${prefs.fontFamily}" style="--sheet-w:${prefs.width}px;--sheet-font:${Math.round(prefs.font*prefs.zoom/100)}px;--sheet-leading:${prefs.leading}">
-      <input id="docTitleInp" class="doc-title-input" data-no-i18n value="${esc(n.name)}" placeholder="Título del apunte" onfocus="noteTrackFocus(this)" oninput="updateNoteMeta('${n.id}','name',this.value)">
-      ${rich('',n.body||'','doc-body-input','Empieza a escribir tu apunte…')}
-      <div class="doc-blocks">${blocksHtml}</div>
-    </article>
-    </div>
+    <div class="sheet-stage">
+      <nav class="sheet-rail" aria-label="Herramientas de apunte">
+        ${rail('text','<span class="sheet-rail-txt">T</span>','Texto')}
+        ${rail('pen','✎','Lápiz')}
+        ${rail('highlight','<span class="sheet-rail-marker"></span>','Resaltado')}
+        ${rail('eraser','⌫','Borrador')}
+        <span class="sheet-rail-sep"></span>
+        <label class="sheet-rail-btn" title="Insertar imagen" aria-label="Insertar imagen">▧<input type="file" accept="image/*" hidden onchange="addImage('${n.id}',this)"></label>
+        <details class="sheet-rail-pop">
+          <summary class="sheet-rail-btn" title="Añadir pegatina" aria-label="Añadir pegatina">☺</summary>
+          <div class="sheet-rail-panel sheet-sticker-grid">
+            ${NOTE_STICKERS.map(e=>`<button type="button" class="sheet-tool" onclick="noteAddSticker('${n.id}','${e}')">${e}</button>`).join('')}
+          </div>
+        </details>
+        <details class="sheet-rail-pop">
+          <summary class="sheet-rail-btn" title="Añadir forma" aria-label="Añadir forma">△</summary>
+          <div class="sheet-rail-panel sheet-shape-grid">
+            ${NOTE_SHAPES.map(([k,l])=>`<button type="button" class="sheet-shape-btn" title="${l}" aria-label="${l}" onclick="noteAddShape('${n.id}','${k}')">${noteShapeSvg(k,notePen.color)}<span>${l}</span></button>`).join('')}
+          </div>
+        </details>
+        <details class="sheet-rail-pop">
+          <summary class="sheet-rail-btn" title="Ajustes de hoja" aria-label="Ajustes de hoja">▤</summary>
+          <div class="sheet-rail-panel sheet-paper-panel">
+            ${sel('Hoja','width',[[680,'Estrecha'],[794,'A4'],[816,'Carta'],[900,'Ancha'],[1050,'Extra ancha']])}
+            ${sel('Papel','paper',[['blanco','Blanco'],['lineas','Líneas'],['cuadricula','Cuadrícula'],['puntos','Puntos'],['cornell','Cornell']])}
+            ${sel('Color de hoja','tint',[['blanco','Blanco'],['crema','Crema'],['rosa','Rosa'],['celeste','Celeste'],['menta','Menta'],['oscuro','Oscuro']])}
+            ${sel('Letra','fontFamily',[['sans','Sans'],['serif','Serif'],['mono','Mono'],['manuscrita','Manuscrita']])}
+            ${sel('Interlineado','leading',[[1.4,'Compacto'],[1.75,'Normal'],[2.1,'Amplio']])}
+            <label class="sheet-ctl sheet-ctl-stack"><span>Ancho</span>
+              <input type="range" min="620" max="1150" step="10" value="${prefs.width}" onchange="noteSheetSet('${n.id}','width',+this.value)"></label>
+            <span class="sheet-ctl"><span>Tamaño</span>
+              <button type="button" class="sheet-tool" title="Letra más chica" onclick="noteSheetStep('${n.id}','font',-1)">A−</button>
+              <button type="button" class="sheet-tool" title="Letra más grande" onclick="noteSheetStep('${n.id}','font',1)">A+</button></span>
+          </div>
+        </details>
+        <button type="button" class="sheet-rail-btn ${prefs.tint==='oscuro'?'active':''}" title="Modo oscuro de hoja" aria-label="Modo oscuro de hoja" onclick="noteToggleDarkSheet('${n.id}')">◐</button>
+      </nav>
 
-    <div id="noteDrawBox" class="sheet-draw" style="display:none">
-      <div class="sheet-draw-panel">
-        <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <strong>Dibujar</strong>
-          <label class="sheet-ctl"><span>Lápiz</span><input type="color" id="noteDrawColor" value="#111111"></label>
-          <label class="sheet-ctl"><span>Grosor</span><input type="range" id="noteDrawWidth" min="1" max="12" value="3"></label>
-          <label class="sheet-ctl"><input type="checkbox" id="noteDrawEraser"><span>Borrador</span></label>
-          <button class="small" onclick="noteDrawClear()">Borrar todo</button>
-          <span style="flex:1"></span>
-          <button class="small" onclick="noteDrawClose()">Cancelar</button>
-          <button class="small primary" onclick="noteDrawSave()">Guardar dibujo</button>
+      <div id="notePenPanel" class="sheet-pen-panel" style="display:${['pen','highlight','eraser'].includes(noteTool)?'flex':'none'}">
+        ${['#111111','#dc2626','#2563eb','#059669','#7c3aed','#ea580c','#db2777'].map(c=>`<button type="button" class="sheet-pen-dot ${notePen.color===c?'active':''}" data-color="${c}" title="Color de lápiz" aria-label="Color de lápiz" style="--dot:${c}" onclick="notePenSet('color','${c}')"></button>`).join('')}
+        <label class="sheet-ctl"><span>Grosor</span><input type="range" min="1" max="12" value="${notePen.width}" oninput="notePenSet('width',+this.value)"></label>
+        <button type="button" class="small" onclick="noteInkUndo('${n.id}')">Deshacer trazo</button>
+        <button type="button" class="small danger" onclick="noteInkClear('${n.id}')">Borrar tinta</button>
+      </div>
+
+      <div class="sheet-scroll">
+        <div class="sheet-scroll-inner">
+          <article class="doc-page sheet-page paper-${prefs.paper} tint-${prefs.tint} font-${prefs.fontFamily}" style="--sheet-w:${prefs.width}px;--sheet-zoom:${prefs.zoom/100};--sheet-font:${Math.round(prefs.font*prefs.zoom/100)}px;--sheet-leading:${prefs.leading}">
+            <div class="sheet-content">
+              <input id="docTitleInp" class="doc-title-input" data-no-i18n value="${esc(n.name)}" placeholder="Título del apunte" onfocus="noteTrackFocus(this)" oninput="updateNoteMeta('${n.id}','name',this.value)">
+              ${rich('',n.body||'','doc-body-input','Empieza a escribir tu apunte…')}
+              <div class="doc-blocks">${blocksHtml}</div>
+            </div>
+            <div class="sheet-objects">${objectsHtml}</div>
+            <canvas class="sheet-ink ${['pen','highlight','eraser'].includes(noteTool)?'active':''}" aria-label="Capa de dibujo"
+              onpointerdown="noteInkDown(event,'${n.id}')" onpointermove="noteInkMove(event,'${n.id}')"
+              onpointerup="noteInkUp('${n.id}')" onpointercancel="noteInkUp('${n.id}')"></canvas>
+          </article>
         </div>
-        <canvas id="noteDrawCanvas" class="sheet-draw-canvas"
-          onpointerdown="noteDrawDown(event)" onpointermove="noteDrawMove(event)"
-          onpointerup="noteDrawUp()" onpointerleave="noteDrawUp()"></canvas>
       </div>
     </div>
   </div>`;
@@ -540,7 +830,7 @@ function addImage(id,inp){
     c.width=img.width*scale;c.height=img.height*scale;
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     const n=db.notes.find(x=>x.id===id);n.blocks=n.blocks||[];
-    n.blocks.push({type:'image',src:c.toDataURL('image/jpeg',.78)});
+    n.blocks.push({type:'image',src:c.toDataURL('image/jpeg',.78),layout:{x:noteClamp(noteCursor.x-.21,0,.58),y:noteCursor.y,w:.42}});noteSelObj=n.blocks.length-1;
     URL.revokeObjectURL(img.src);save();render();
   };
   img.src=URL.createObjectURL(f);
@@ -557,6 +847,9 @@ function noteMarkdown(n){
     else if(b.type==='code')md+='\n\n```\n'+(b.text||'')+'\n```';
     else if(b.type==='callout')md+='\n\n> '+(b.text||'');
     else if(b.type==='reveal')md+='\n\n**Repaso:** '+(b.text||'');
+    else if(noteIsInk(b))md+='';
+    else if(noteIsObject(b)&&b.obj&&b.obj.kind==='sticker')md+='\n\n'+(NOTE_STICKERS.includes(b.obj.emoji)?b.obj.emoji:'');
+    else if(noteIsObject(b))md+='';
     else if(b.type==='image')md+='\n\n![Imagen]('+b.src+')';
     else if(b.text)md+='\n\n'+clean(b.text);
   });

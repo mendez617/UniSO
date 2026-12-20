@@ -748,7 +748,25 @@ function validateImport(d,strict,byteLength){
     n.resourceIds=Array.isArray(n.resourceIds)?n.resourceIds.map(x=>remap[x]||x):[];
     if(!Array.isArray(n.history))n.history=[];n.history=n.history.slice(0,10);
     n.blocks=n.blocks.filter(b=>b&&['h2','text','code','callout','reveal','image'].includes(b.type)
-      &&(b.type!=='image'||(typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))))});
+      &&(b.type!=='image'||(typeof b.src==='string'&&(b.src.startsWith('data:image/')||UniPure.safeUrl(b.src)))));
+    /* Objetos flotantes/tinta de apuntes (campos opcionales, schema 6):
+       se recortan a valores seguros; cualquier otra cosa se descarta. */
+    const clampN=(v,a,b)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
+    n.blocks.forEach(b=>{
+      if(b.layout&&typeof b.layout==='object')b.layout={x:clampN(b.layout.x,0,.97),y:clampN(b.layout.y,0,20000),w:clampN(b.layout.w,.06,1)};
+      else delete b.layout;
+      if(b.obj&&typeof b.obj==='object'&&b.obj.kind==='sticker')b.obj={kind:'sticker',emoji:String(b.obj.emoji||'⭐').slice(0,8)};
+      else if(b.obj&&typeof b.obj==='object'&&b.obj.kind==='shape'&&['rect','circle','line','arrow','star','check'].includes(b.obj.shape))
+        b.obj={kind:'shape',shape:b.obj.shape,color:/^#[0-9a-f]{6}$/i.test(b.obj.color||'')?b.obj.color:'#111111'};
+      else delete b.obj;
+      if(b.ink&&typeof b.ink==='object'&&Array.isArray(b.ink.strokes)){
+        b.ink={strokes:b.ink.strokes.slice(-400).filter(s=>s&&Array.isArray(s.pts)).map(s=>({
+          c:/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#111111',w:clampN(s.w,1,24),hl:!!s.hl,
+          pts:s.pts.slice(0,1200).filter(pt=>Array.isArray(pt)&&pt.length>=2).map(pt=>[clampN(pt[0],0,1),clampN(pt[1],0,20000)])
+        })).filter(s=>s.pts.length)};
+        if(!b.ink.strokes.length)delete b.ink;
+      }else delete b.ink;
+    })});
   /* IDs anidados seguros para handlers (enlaces/etapas de proyectos, constancias). */
   const safeNested=(arr)=>{(arr||[]).forEach(x=>{if(x&&typeof x==='object'&&!UniPure.ID_RE.test(String(x.id||'')))x.id=uid()})};
   d.projects.forEach(pr=>{if(!pr||typeof pr!=='object')return;safeNested(pr.stages);safeNested(pr.deliverables);safeNested(pr.links)});
