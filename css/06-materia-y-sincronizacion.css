@@ -185,7 +185,7 @@ input,select,textarea{border-radius:12px;min-height:42px;padding:10px 13px}
 .chip{min-height:32px;padding:6px 13px}
 .nav-pill{min-height:40px;padding:8px 17px}
 .nav-pill.on{box-shadow:0 6px 18px rgba(255,255,255,.22)}
-.brand-title{font-size:clamp(27px,3.2vw,34px)}
+.brand-title{font-size:clamp(29px,3.4vw,36px)}
 dialog{border-radius:var(--radius-lg);padding:24px}
 
 /* Movimiento según Animate: rápido, interrumpible, sin exagerar */
@@ -333,11 +333,11 @@ main{padding-bottom:150px}
 
 /* Nombre corto: nunca amontona el menú superior. */
 .brand{min-width:0;flex:0 1 auto}
-.brand-title{display:block;max-width:min(24ch,34vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.brand-title{display:block;max-width:min(10ch,34vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .sem-pill{flex:0 0 auto}
-.nav-pills{flex:1 1 auto;min-width:0}
-@media(max-width:900px){.brand-title{max-width:22ch}}
-@media(max-width:760px){.brand-title{max-width:min(18ch,52vw)}}
+.topbar-inner{justify-content:space-between}.nav-pills{flex:0 1 auto;min-width:0;margin-left:auto;justify-content:flex-end}
+@media(max-width:900px){.brand-title{max-width:10ch}}
+@media(max-width:760px){.brand-title{max-width:min(10ch,52vw)}}
 /* Ajustes en un solo nivel: lo avanzado se abre solo si se necesita. */
 .settings-advanced{margin-top:16px;border:1px solid var(--border);border-radius:14px;padding:14px}
 .settings-advanced summary{cursor:pointer;font-weight:750;min-height:44px;display:flex;align-items:center}
