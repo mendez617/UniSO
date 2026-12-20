@@ -742,7 +742,7 @@ function validateImport(d,strict,byteLength){
       if(x)seen.add(x.id);});});
   d.mockExams.forEach(m=>{if(m&&!Array.isArray(m.errors))m.errors=[]});
   [...d.tasks,...d.exams].forEach(x=>{if(!Array.isArray(x.checklist))x.checklist=[]});
-  d.notes.forEach(n=>{n.pinned=!!n.pinned;if(!Array.isArray(n.blocks))n.blocks=[];
+  d.notes.forEach(n=>{n.pinned=!!n.pinned;n.locked=!!n.locked;if(!Array.isArray(n.blocks))n.blocks=[];
     n.tags=UniPure.parseTags(n.tags);if(typeof n.folder!=='string')n.folder=n.folder||'';
     if(remap[n.topicId])n.topicId=remap[n.topicId];if(n.topicId===undefined)n.topicId=null;
     n.resourceIds=Array.isArray(n.resourceIds)?n.resourceIds.map(x=>remap[x]||x):[];

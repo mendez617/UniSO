@@ -12,3 +12,14 @@ hoja, zoom por porcentajes: yes (zoom parcial 50–200%).
 Should: pegatinas/formas movibles, Cornell, hoja oscura: yes.
 Could/skip: PDF completo, audio, OCR, sync nueva, lienzo infinito.
 Veredicto: shippable; auditoría visual de Luis al recargar Live Server.
+
+## Diff exportación + menú premium 2026-12-20
+Must: diálogo Exportar archivo (PDF limpio, PDF de imagen, Imagen PNG,
+archivo propio .uniso), nombre editable, toggles fondo/tinta/cinta/enlaces,
+hoja sin interfaz con objetos y tinta en su lugar: yes.
+Menú de nota: renombrar, copiar, mover a materia/carpeta, abrir en ventana
+nueva, exportar, bloquear/desbloquear, restaurar versión, cambiar
+plantilla, borrar con confirmación: yes.
+Límites: PDF limpio vía ventana de imprimir (Guardar como PDF); PDF de
+imagen/PNG por lienzo (imágenes externas pueden bloquearse); .uniso es
+exportación, sin importación todavía; bloqueo local sin contraseña.

@@ -362,6 +362,31 @@
   <div class="row" style="margin-top:16px"><button onclick="document.getElementById('v22ListDlg').close()">Cerrar</button></div>
 </dialog>
 
+<dialog id="noteExportDlg" class="nx-dlg" aria-labelledby="nxTitle">
+  <div class="nx-head">
+    <button type="button" class="small" onclick="document.getElementById('noteExportDlg').close()">Cancelar</button>
+    <h3 id="nxTitle">Exportar archivo</h3>
+    <button type="button" class="small primary" onclick="doNoteExport()">Exportar</button>
+  </div>
+  <div class="nx-formats" role="radiogroup" aria-label="Formato de exportación">
+    <label class="nx-fmt on"><input type="radio" name="nxFmt" value="pdf" checked onchange="noteExportFmtHint()"><span class="nx-fmt-icon" aria-hidden="true">PDF</span>PDF limpio</label>
+    <label class="nx-fmt"><input type="radio" name="nxFmt" value="pdfimg" onchange="noteExportFmtHint()"><span class="nx-fmt-icon" aria-hidden="true">PDF</span>PDF de imagen</label>
+    <label class="nx-fmt"><input type="radio" name="nxFmt" value="png" onchange="noteExportFmtHint()"><span class="nx-fmt-icon" aria-hidden="true">PNG</span>Imagen PNG</label>
+    <label class="nx-fmt"><input type="radio" name="nxFmt" value="uniso" onchange="noteExportFmtHint()"><span class="nx-fmt-icon" aria-hidden="true">✎</span>.uniso</label>
+  </div>
+  <p class="meta" id="nxHint" style="margin:10px 2px 0"></p>
+  <label class="nx-field">Nombre del archivo
+    <input id="nxName" maxlength="120" autocomplete="off">
+  </label>
+  <p class="meta" style="margin:16px 2px 6px;font-weight:700">Opciones de exportación</p>
+  <div class="nx-toggles">
+    <label class="nx-toggle"><span>Incluir fondo de página</span><input type="checkbox" id="nxBg" checked role="switch"></label>
+    <label class="nx-toggle"><span>Incluir tinta y anotaciones</span><input type="checkbox" id="nxInk" checked role="switch"></label>
+    <label class="nx-toggle"><span>Conservar cinta de repaso</span><input type="checkbox" id="nxTape" checked role="switch"></label>
+    <label class="nx-toggle"><span>Mantener navegación por enlaces</span><input type="checkbox" id="nxLinks" checked role="switch"></label>
+  </div>
+</dialog>
+
 <div id="v22Toast" role="status" aria-live="polite"></div>
 
 <div id="mascot" aria-label="Nova-9, tu robotito orbital de estudio">

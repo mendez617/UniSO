@@ -25,3 +25,9 @@ Papel Cornell,editor,should,yes,yes,
 Modo oscuro de hoja,editor,should,yes,yes,tint oscuro patrones visibles
 Anotar PDF completo,editor,could,yes,skip,limite honesto
 Audio y OCR,editor,could,yes,skip,limite honesto
+Exportar PDF limpio,export,must,yes,yes,ventana imprimir guardar como PDF
+Exportar PDF de imagen,export,must,yes,yes,lienzo a PDF una pagina
+Exportar Imagen PNG,export,must,yes,yes,lienzo 2x
+Exportar archivo propio,export,must,yes,partial,.uniso JSON sin importacion aun
+Toggles fondo tinta cinta enlaces,export,must,yes,yes,
+Menu premium nota,menu,must,yes,yes,renombrar copiar mover ventana exportar bloquear restaurar plantilla borrar
