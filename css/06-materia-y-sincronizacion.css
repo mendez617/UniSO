@@ -295,3 +295,22 @@ main{padding-bottom:150px}
   .subject-card{min-height:0}
   #mascot{transform:scale(.85)}
 }
+
+/* Píldora con arrastre suave: solo botones del menú superior.
+   El fondo blanco se desplaza detrás del botón activo; sin Liquid Glass. */
+.nav-pills{position:relative;isolation:isolate}
+.nav-pill{position:relative;z-index:1}
+.nav-pill-glider{
+  position:absolute;left:0;top:0;z-index:0;width:0;height:0;
+  border-radius:999px;background:#fff;opacity:0;pointer-events:none;
+  box-shadow:0 6px 18px rgba(255,255,255,.22);
+  transform:translate3d(0,0,0);
+  transition:transform 320ms cubic-bezier(.22,1,.36,1),width 320ms cubic-bezier(.22,1,.36,1),height 320ms cubic-bezier(.22,1,.36,1),opacity 160ms ease;
+  will-change:transform,width,height;
+}
+.nav-pills.nav-glider-ready .nav-pill-glider{opacity:1}
+.nav-pills.nav-glider-ready .nav-pill.on{background:transparent;border-color:transparent;box-shadow:none}
+.nav-pills.nav-glider-instant .nav-pill-glider{transition:none}
+@media(prefers-reduced-motion:reduce){
+  .nav-pill-glider{transition-duration:.01ms}
+}

@@ -186,9 +186,43 @@ v22ActivationHtml=function(){
   return html.replace(/<\/section>\s*$/,
     '<div class="row" style="margin-top:12px"><button class="small" type="button" onclick="v23DismissActivation()">Recordarme después</button></div></section>');
 };
+/* Píldora superior con arrastre suave (solo visual, sin lógica):
+   mide el botón .on del menú de arriba y desplaza el fondo blanco. */
+let _navGliderPlaced=false;
+function syncNavGlider(){
+  try{
+    if(typeof document==='undefined'||!document.querySelector)return;
+    const wrap=document.querySelector('.nav-pills');
+    const glider=$('navPillGlider');
+    if(!wrap||!glider||!wrap.querySelector)return;
+    const active=wrap.querySelector('.nav-pill.on');
+    if(!active||!active.offsetWidth){
+      wrap.classList.remove('nav-glider-ready');
+      return;
+    }
+    if(!_navGliderPlaced)wrap.classList.add('nav-glider-instant');
+    glider.style.width=active.offsetWidth+'px';
+    glider.style.height=active.offsetHeight+'px';
+    glider.style.transform='translate3d('+active.offsetLeft+'px,'+active.offsetTop+'px,0)';
+    wrap.classList.add('nav-glider-ready');
+    if(!_navGliderPlaced){
+      void glider.offsetWidth;
+      wrap.classList.remove('nav-glider-instant');
+      _navGliderPlaced=true;
+    }
+  }catch(e){/* la píldora es decorativa: nunca rompe la app */}
+}
+function queueNavGlider(){
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncNavGlider);
+  else syncNavGlider();
+}
+if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('resize',queueNavGlider);
+  window.addEventListener('orientationchange',queueNavGlider);
+}
 /* Render: sincroniza nav/contador y ruta sin romper foco ni renders */
 const _v23Render=render;
-render=function(){_v23Render();v23SyncChrome();v23SyncHash()};
+render=function(){_v23Render();v23SyncChrome();v23SyncHash();queueNavGlider()};
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('hashchange',()=>{
     if(_v23IgnoreHash&&(location.hash||'')===_v23IgnoreHash){_v23IgnoreHash=null;return}
