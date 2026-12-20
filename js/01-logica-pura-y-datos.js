@@ -839,9 +839,9 @@ if(window.__PORTABLE_STATE__){
     if(portT>=localT)db=p;
   }catch(e){}
 }
-/* Arranque siempre en tema claro, en todo UniSO. Cambiar a oscuro durante
-   la sesión sigue siendo posible, pero no se hereda al volver a abrir. */
+/* Primera vez: tema claro (fresh). Si el usuario elige oscuro o un tema
+   de color, su elección se guarda y se respeta en cada arranque. */
 db.settings=db.settings||fresh().settings;
-db.settings.theme='light';
+if(!['dark','light'].includes(db.settings.theme))db.settings.theme='light';
 
 
