@@ -354,12 +354,47 @@ function pomoHistoryHtml(){
     `<div class="backup-row"><span>${esc(x.label||'Estudio')}</span><span class="meta">${esc(x.minutes)} min · ${esc(new Date(x.date).toLocaleString(appLocale()))}</span></div>`).join('')
     :'<p class="meta">Sin sesiones registradas todavía.</p>';
 }
+
+/* Pomodoro flotante: no bloquea la app; se arrastra y se reduce a cronómetro. */
+function pomoShowPill(){$('pomoPill').hidden=!(pomo.status==='running'||pomo.status==='paused')}
+function focusExpand(){$('focusDlg').hidden=false;$('pomoPill').hidden=true;pomoRestorePos()}
+function focusMinimize(){$('focusDlg').hidden=true;pomoShowPill();if($('pomoPill').hidden)$('pomoPill').hidden=false;pomoRestorePos()}
+function focusClose(){$('focusDlg').hidden=true;pomoShowPill()}
+function pomoRestorePos(){
+  try{const pos=JSON.parse(localStorage.getItem('uniso-pomo-pos')||'null');if(!pos)return;
+    [$('focusDlg'),$('pomoPill')].forEach(el=>{if(!el)return;
+      el.style.left=Math.min(Math.max(6,pos.x),Math.max(6,innerWidth-el.offsetWidth-6))+'px';
+      el.style.top=Math.min(Math.max(6,pos.y),Math.max(6,innerHeight-el.offsetHeight-6))+'px';
+      el.style.right='auto';el.style.bottom='auto';});
+  }catch(e){}
+}
+function pomoDraggable(el,handle){
+  if(!el||!handle)return;
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')&&el.id==='focusDlg')return;
+    const r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;let moved=false;
+    const move=ev=>{moved=true;
+      el.style.left=Math.min(Math.max(6,ev.clientX-dx),Math.max(6,innerWidth-el.offsetWidth-6))+'px';
+      el.style.top=Math.min(Math.max(6,ev.clientY-dy),Math.max(6,innerHeight-el.offsetHeight-6))+'px';
+      el.style.right='auto';el.style.bottom='auto';};
+    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
+      if(moved){try{localStorage.setItem('uniso-pomo-pos',JSON.stringify({x:el.getBoundingClientRect().left,y:el.getBoundingClientRect().top}))}catch(err){}
+        if(el.id==='pomoPill'){el.dataset.dragged='1';setTimeout(()=>delete el.dataset.dragged,250)}}};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);
+  });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  pomoDraggable($('focusDlg'),$('pomoHead'));
+  const pill=$('pomoPill');pomoDraggable(pill,pill);
+  pill.addEventListener('click',e=>{if(pill.dataset.dragged){e.stopImmediatePropagation();e.preventDefault()}},true);
+  pomoDraw();pomoShowPill();pomoRestorePos();
+});
 function openFocus(label){
   if(label!=null&&label!=='')focusLabel=String(label).slice(0,80);
   $('fLabel').textContent=focusLabel?'Enfoque · '+focusLabel:'Sesión de estudio';
   if(pomo.status==='idle'){$('fMin').value=pomo.plannedMin||25}
   pomoDraw();pomoHistoryHtml();
-  if(!$('focusDlg').open)$('focusDlg').showModal();
+  focusExpand();
 }
 function pomoTick(){
   pomoDraw();
@@ -399,8 +434,8 @@ function focusFinish(manual){
     plannedMin:pomo.plannedMin,completed:!manual||elapsedMs>=pomo.plannedMin*60000-1000,
     label:pomo.label||focusLabel||'Estudio'});
   pomo={status:'idle',plannedMin:pomo.plannedMin,remainingMs:pomo.plannedMin*60000,endsAt:null,startedAt:null,label:'',logged:true};
-  pomoPersist();save();pomoDraw();pomoHistoryHtml();
-  if($('focusDlg').open){
+  pomoPersist();save();pomoDraw();pomoHistoryHtml();pomoShowPill();
+  if(!$('focusDlg').hidden){
     const info=$('focusInfo');
     if(info)info.textContent='✅ Sesión registrada: '+minutes+' min. Descansa 5 minutos.';
   }else if(db.settings.novaEnabled!==false&&!db.settings.novaMuted){

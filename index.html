@@ -247,8 +247,14 @@
   </div>
 </dialog>
 
-<dialog id="focusDlg">
-  <h3 id="fLabel" style="margin:0">Sesión de estudio</h3>
+<section id="focusDlg" class="pomo-float" hidden aria-label="Pomodoro">
+  <div class="pomo-head" id="pomoHead">
+    <h3 id="fLabel" style="margin:0">Sesión de estudio</h3>
+    <span class="pomo-head-btns">
+      <button type="button" class="pomo-icon" onclick="focusMinimize()" aria-label="Reducir a cronómetro" title="Reducir">−</button>
+      <button type="button" class="pomo-icon" onclick="focusClose()" aria-label="Cerrar" title="Cerrar">×</button>
+    </span>
+  </div>
   <div id="fClock">25:00</div>
   <label>Minutos</label><input id="fMin" type="number" value="25" min="1" max="180" onchange="focusReset()">
   <div class="row" style="margin-top:16px">
@@ -256,11 +262,12 @@
     <button id="fPauseBtn" onclick="focusPause()">Pausar</button>
     <button onclick="focusReset()">Reiniciar</button>
     <button onclick="focusFinish(true)">Finalizar y registrar</button>
-    <button onclick="focusDlg.close()">Cerrar</button>
+    <button onclick="focusMinimize()">Reducir</button>
   </div>
   <p class="meta" id="focusInfo" role="status" aria-live="polite"></p>
   <div class="pomo-history" id="focusHistory" aria-label="Historial de sesiones Pomodoro"></div>
-</dialog>
+</section>
+<button type="button" id="pomoPill" class="pomo-pill" hidden onclick="focusExpand()" aria-label="Abrir Pomodoro">◷ <span id="pomoPillClock">25:00</span></button>
 
 <dialog id="paletteDlg">
   <h3 style="margin:0">Paleta rápida</h3>

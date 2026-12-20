@@ -423,3 +423,33 @@ main{padding-bottom:150px}
   .brand-title{font-size:27px}
   .burger{width:42px;height:42px;min-height:42px}
 }
+
+/* Pomodoro flotante: movible con dedo/mouse, reducible a cronómetro */
+.pomo-float{position:fixed;right:18px;bottom:88px;z-index:1200;width:min(340px,calc(100vw - 24px));max-height:min(78dvh,560px);overflow-y:auto;background:var(--surface);color:var(--txt);border:1px solid var(--border);border-radius:var(--radius-lg,16px);padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.32)}
+.pomo-float[hidden]{display:none}
+.pomo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 0 6px}
+.pomo-head:active{cursor:grabbing}
+.pomo-head-btns{display:inline-flex;gap:6px;flex:none}
+.pomo-icon{width:34px;height:34px;min-height:34px;padding:0;border-radius:999px;font-size:18px;line-height:1}
+.pomo-float label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 4px}
+.pomo-float input{width:100%}
+.pomo-pill{position:fixed;right:18px;bottom:88px;z-index:1200;border-radius:999px;padding:10px 16px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 12px 28px rgba(0,0,0,.30);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.pomo-pill[hidden]{display:none}
+.pomo-pill:active{cursor:grabbing}
+@media(max-width:640px){.pomo-float{right:12px;bottom:150px}.pomo-pill{right:12px;bottom:150px}}
+
+/* Horario: clase multi-hora = un solo bloque alto hasta su fin */
+table.sched td.sched-block{background:var(--brand-soft);border-left:3px solid var(--brand);vertical-align:top}
+table.sched td.sched-block .sched-class{margin:0}
+
+/* Calendario: sin desbordamiento (solo contención) */
+.cal-layout,.cal-main,.cal-side,.cal-grid,.week-wrap,.mini-cal{min-width:0;max-width:100%}
+.cal-main{overflow-x:clip}
+.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mini-cal{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-cell,.week-day,.week-allday,.week-head{min-width:0;overflow:hidden}
+.cal-pill,.week-ev,.ev,.cal-upcoming .up-item{max-width:100%;overflow-wrap:anywhere}
+.cal-pill .ev-title,.week-ev .ev-title,.week-ev .ev-meta{overflow-wrap:anywhere}
+.cal-toolbar{max-width:100%}
+.cal-toolbar select{max-width:100%}
+.week-wrap{overflow-x:auto}

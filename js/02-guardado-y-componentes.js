@@ -260,13 +260,15 @@ function scheduleGrid(list){
     h+='<tr><td class="sched-hour"><strong>'+String(hr).padStart(2,'0')+':00</strong></td>'+days.map(d=>{
       const dayClasses=sorted.filter(c=>norm(c.day)===norm(d));
       const starting=dayClasses.filter(c=>Math.floor(UniPure.mins(c.start)/60)===hr);
-      /* clase multi-hora: se representa también en las horas que continúa */
+      /* clase multi-hora: un solo bloque alto (rowspan) hasta su hora de fin, sin "continúa" */
       const continuing=dayClasses.filter(c=>UniPure.mins(c.start)<hr*60&&UniPure.mins(c.end)>hr*60);
+      if(continuing.length&&!starting.length)return '';
       const clashHere=dayClasses.some(c=>UniPure.mins(c.start)<(hr+1)*60&&UniPure.mins(c.end)>hr*60
         &&dayClasses.some(o=>o!==c&&UniPure.overlaps(UniPure.mins(c.start),UniPure.mins(c.end),UniPure.mins(o.start),UniPure.mins(o.end))));
-      return '<td'+(norm(d)===norm(todayName)?' class="today-col"':'')+'>'
+      const span=starting.length?Math.max(...starting.map(c=>Math.max(1,Math.ceil(UniPure.mins(c.end)/60)-hr))):1;
+      const cls=[norm(d)===norm(todayName)?'today-col':'',starting.length?'sched-block':''].filter(Boolean).join(' ');
+      return '<td'+(cls?' class="'+cls+'"':'')+(span>1?' rowspan="'+span+'"':'')+'>'
         +starting.map(c=>`<div class="sched-class"><strong>${esc(subName(c.subjectId))}</strong><div class="meta sched-time">${esc(c.start)}–<wbr>${esc(c.end)}${c.room?' · Salón '+esc(c.room):''}</div></div>`).join('')
-        +continuing.map(c=>`<div class="sched-cont">↳ continúa hasta ${esc(c.end)}</div>`).join('')
         +(clashHere?'<span class="pill alta">Choque de horario</span>':'')+'</td>';
     }).join('')+'</tr>';
   }
