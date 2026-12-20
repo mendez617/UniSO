@@ -42,50 +42,31 @@
     <button class="icon-btn ghost" aria-label="Cerrar menú" onclick="toggleDrawer(false)">✕</button>
   </div>
 
-  <div class="drawer-section">
-    <div class="drawer-label">Navegación</div>
-    <button class="drawer-item" id="dNavHome" onclick="toggleDrawer(false);goHome()"><span>Inicio</span><span>→</span></button>
-    <button class="drawer-item" id="dNavSubjects" onclick="toggleDrawer(false);goSubjects()"><span>Materias</span><span id="dSubCount">0</span></button>
-    <button class="drawer-item" id="dNavCalendar" onclick="toggleDrawer(false);goCalendar()"><span>Calendario</span><span>📅</span></button>
-    <button class="drawer-item" id="dNavInbox" onclick="toggleDrawer(false);goInbox()"><span>Bandeja de entrada</span><span id="dInboxCount">0</span></button>
-    <button class="drawer-item" id="dNavStudy" onclick="toggleDrawer(false);goStudy()"><span>Centro de estudio</span><span id="dDueCount">0</span></button>
-    <button class="drawer-item" id="dNavProjects" onclick="toggleDrawer(false);goProjects()"><span>Proyectos</span><span id="dProjCount">0</span></button>
-    <button class="drawer-item" id="dNavAnalytics" onclick="toggleDrawer(false);goAnalytics()"><span>Analíticas</span><span>📊</span></button>
-    <button class="drawer-item" id="dNavKnowledge" onclick="toggleDrawer(false);goKnowledge()"><span>Base de conocimiento</span><span id="dKbCount">0</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);openSearchDlg()"><span>Búsqueda global</span><span>⌘K</span></button>
-  </div>
-
-  <div class="drawer-section">
+  <div class="drawer-section drawer-section-main">
     <div class="drawer-label">Semestres</div>
     <div id="drawerSemesters"></div>
-    <div class="drawer-grid" style="margin-top:8px">
+    <div class="drawer-grid drawer-sem-actions">
       <button class="small" onclick="addSemester()">+ Semestre</button>
       <button class="small" onclick="renameSemester()">Renombrar</button>
-      <button class="small danger" style="grid-column:1/-1" onclick="deleteSemester()">Eliminar semestre actual</button>
+      <button class="small danger drawer-delete-sem" onclick="deleteSemester()">Eliminar semestre actual</button>
     </div>
   </div>
 
   <div class="drawer-section">
-    <div class="drawer-label">Herramientas</div>
-    <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span>Temporizador Pomodoro</span><span>⌘</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);openPalette()"><span>Paleta rápida</span><span>⌘K</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span>Deshacer último cambio</span><span>⌘Z</span></button>
-    <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span>Compartir resumen</span><span>↗</span></button>
+    <div class="drawer-label">Explorar</div>
+    <button class="drawer-item" id="dNavProjects" onclick="toggleDrawer(false);goProjects()"><span>Proyectos</span><span id="dProjCount">0</span></button>
+    <button class="drawer-item" id="dNavAnalytics" onclick="toggleDrawer(false);goAnalytics()"><span>Analíticas</span><span aria-hidden="true">→</span></button>
+    <button class="drawer-item" id="dNavKnowledge" onclick="toggleDrawer(false);goKnowledge()"><span>Base de conocimiento</span><span id="dKbCount">0</span></button>
   </div>
 
   <div class="drawer-section">
-    <div class="drawer-label">Tipo de letra</div>
-    <select id="drawerFont" aria-label="Tipo de letra" style="width:100%" onchange="setFont(this.value)">
-      <option value="sistema">Sistema</option>
-      <option value="redonda">Redonda</option>
-      <option value="serif">Serif</option>
-      <option value="mono">Mono</option>
-      <option value="condensada">Condensada</option>
-    </select>
+    <div class="drawer-label">Herramientas útiles</div>
+    <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span>Temporizador Pomodoro</span><span aria-hidden="true">◷</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span>Deshacer último cambio</span><span>⌘Z</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span>Compartir resumen</span><span aria-hidden="true">↗</span></button>
   </div>
 
-  <div class="drawer-section" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border)">
-    <div class="drawer-label">Preferencias y respaldo</div>
+  <div class="drawer-section drawer-footer">
     <div class="drawer-grid">
       <button class="small" onclick="toggleThemeQuick()">Tema: <span id="themeLabel">Oscuro</span></button>
       <button class="small" onclick="toggleDrawer(false);openSettings()">Ajustes y datos</button>

@@ -166,29 +166,21 @@ function setFont(v){
 function applyChromeV18(){
   document.body.classList.toggle('light',db.settings.theme==='light');
   document.body.dataset.font=db.settings.font||'sistema';
-  const df=$('drawerFont');if(df&&df.value!==(db.settings.font||'sistema'))df.value=db.settings.font||'sistema';
   const title=db.settings.title||'TecNm';
   $('appTitle').textContent=title;
   $('drawerTitle').textContent=title;
   document.title='UniSO · '+title;
   $('semBadge').textContent=curSemObj().name;
   $('themeLabel').textContent=db.settings.theme==='light'?'Claro':'Oscuro';
-  $('dSubCount').textContent=subs().length;
-  const ic=$('dInboxCount');if(ic)ic.textContent=inboxSem().length;
-  [['navCalendar','calendar'],['navInbox','inbox'],['dNavCalendar','calendar'],['dNavInbox','inbox'],
-   ['navStudy','study'],['dNavStudy','study'],['dNavProjects','projects'],
+  [['navCalendar','calendar'],['navInbox','inbox'],['navStudy','study'],['dNavProjects','projects'],
    ['dNavAnalytics','analytics'],['dNavKnowledge','knowledge']]
     .forEach(([id,p])=>{const el=$(id);if(el)el.classList.toggle('on',view.page===p)});
-  const dueEl=$('dDueCount');
-  if(dueEl)dueEl.textContent=(db.flashcards||[]).filter(c=>inSem(c)&&UniPure.isDue(c.srs,isoDay(new Date()))).length+' vencidas';
   const projEl=$('dProjCount');
   if(projEl)projEl.textContent=(db.projects||[]).filter(p=>f4InSem(p)&&p.status!=='completado').length;
   const kbEl=$('dKbCount');if(kbEl)kbEl.textContent=(db.concepts||[]).filter(inSemLoose).length;
 
   $('navHome').classList.toggle('on',view.page==='home');
   $('navSubjects').classList.toggle('on',view.page==='subjects'||view.page==='subject');
-  $('dNavHome').classList.toggle('on',view.page==='home');
-  $('dNavSubjects').classList.toggle('on',view.page==='subjects'||view.page==='subject');
 
   $('drawerSemesters').innerHTML=db.semesters.map(s=>`
     <button class="drawer-item ${db.sem===s.n?'on':''}" onclick="db.sem=${s.n};save();toggleDrawer(false);goHome()">
