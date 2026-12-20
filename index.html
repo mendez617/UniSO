@@ -65,6 +65,7 @@
     <button class="drawer-item" onclick="toggleDrawer(false);openFocus()"><span>Temporizador Pomodoro</span><span aria-hidden="true">◷</span></button>
     <button class="drawer-item" onclick="toggleDrawer(false);undoLast()"><span>Deshacer último cambio</span><span>⌘Z</span></button>
     <button class="drawer-item" onclick="toggleDrawer(false);shareApp()"><span>Compartir resumen</span><span aria-hidden="true">↗</span></button>
+    <button class="drawer-item" onclick="toggleDrawer(false);openWelcome(true)"><span>Guía de bienvenida</span><span aria-hidden="true">✦</span></button>
   </div>
 
   <div class="drawer-section drawer-footer">
@@ -84,6 +85,30 @@
   <button type="button" data-v23nav="inbox" onclick="goInbox()"><span class="v23-nav-ico" aria-hidden="true">✉</span><span>Bandeja</span><span class="v23-badge" id="v23BadgeInbox" hidden>0</span></button>
 </nav>
 
+
+
+<dialog id="welcomeDlg" class="welcome-dlg" aria-labelledby="welcomeTitle" aria-describedby="welcomeBody">
+  <div class="welcome-top">
+    <span class="welcome-kicker">Guía de bienvenida</span>
+    <button type="button" class="icon-btn ghost" aria-label="Saltar guía" onclick="welcomeSkip()">✕</button>
+  </div>
+  <div class="welcome-stage" aria-hidden="true">
+    <div class="welcome-orb" id="welcomeOrb">✦</div>
+    <div class="welcome-orbit"><i></i><i></i><i></i></div>
+  </div>
+  <div class="welcome-copy" id="welcomeCopy" aria-live="polite">
+    <h3 id="welcomeTitle">Bienvenido a UniSO</h3>
+    <p id="welcomeBody"></p>
+    <ul class="welcome-points" id="welcomePoints"></ul>
+  </div>
+  <div class="welcome-progress" id="welcomeDots" aria-label="Progreso de la guía"></div>
+  <div class="welcome-actions">
+    <button type="button" class="small ghost" id="welcomeSkipBtn" onclick="welcomeSkip()">Saltar</button>
+    <span class="welcome-spacer"></span>
+    <button type="button" class="small" id="welcomeBackBtn" onclick="welcomeBack()">Atrás</button>
+    <button type="button" class="primary" id="welcomeNextBtn" onclick="welcomeNext()">Siguiente</button>
+  </div>
+</dialog>
 
 <dialog id="subjectDlg">
   <h3 id="dlgTitle" style="margin:0">Materia</h3>

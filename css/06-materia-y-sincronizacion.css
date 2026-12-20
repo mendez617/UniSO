@@ -353,3 +353,47 @@ main{padding-bottom:150px}
 #settingsDlg .theme-opt{gap:8px;padding:12px;font-size:13.5px;font-weight:650}
 #settingsDlg .meta{line-height:1.45}
 @media(max-width:480px){.set-grid{grid-template-columns:1fr 1fr;gap:8px}#settingsDlg .theme-picker{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+
+/* Guía de bienvenida (primera vez): entrada suave, pasos con vida. */
+.welcome-dlg{width:min(480px,calc(100vw - 28px));padding:22px 24px 20px;border-radius:24px;text-align:left}
+.welcome-dlg::backdrop{background:rgba(8,8,12,.55);backdrop-filter:blur(6px)}
+.welcome-dlg[open]{animation:welcomeDlgIn 340ms cubic-bezier(.22,1,.36,1)}
+@keyframes welcomeDlgIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.welcome-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.welcome-kicker{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand)}
+.welcome-stage{position:relative;height:132px;display:grid;place-items:center;margin:8px 0 4px}
+.welcome-orb{width:92px;height:92px;border-radius:30px;display:grid;place-items:center;
+  font-size:38px;font-weight:800;color:var(--on-accent,#fff);
+  background:linear-gradient(145deg,var(--accent,var(--brand)),color-mix(in srgb,var(--accent,var(--brand)) 55%,#000));
+  box-shadow:0 18px 36px color-mix(in srgb,var(--accent,var(--brand)) 38%,transparent)}
+.welcome-pop{animation:welcomePop 420ms cubic-bezier(.22,1,.36,1)}
+@keyframes welcomePop{0%{transform:scale(.82) rotate(-3deg);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.welcome-orbit{position:absolute;inset:0;pointer-events:none}
+.welcome-orbit i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--brand);opacity:.55;animation:welcomeFloat 3.2s ease-in-out infinite}
+.welcome-orbit i:nth-child(1){left:22%;top:24%}
+.welcome-orbit i:nth-child(2){right:20%;top:34%;animation-delay:.7s;width:7px;height:7px}
+.welcome-orbit i:nth-child(3){right:30%;bottom:16%;animation-delay:1.3s;width:6px;height:6px}
+@keyframes welcomeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.welcome-copy{text-align:center;min-height:150px}
+.welcome-copy h3{font-size:25px;letter-spacing:-.02em;margin:4px 0 8px}
+.welcome-copy p{margin:0;color:var(--muted);line-height:1.55}
+.welcome-in{animation:welcomeStepIn 300ms cubic-bezier(.22,1,.36,1)}
+@keyframes welcomeStepIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.welcome-points{list-style:none;margin:14px auto 0;padding:0;display:grid;gap:7px;max-width:340px;text-align:left}
+.welcome-points li{position:relative;padding-left:24px;line-height:1.45}
+.welcome-points li::before{content:'✓';position:absolute;left:2px;color:var(--brand);font-weight:800}
+.welcome-progress{display:flex;justify-content:center;gap:8px;margin:18px 0 16px}
+.welcome-dot{width:9px;height:9px;min-height:9px;padding:0;border-radius:999px;border:0;background:var(--border);cursor:pointer;transition:width 260ms cubic-bezier(.22,1,.36,1),background 200ms ease}
+.welcome-dot.on{width:28px;background:var(--brand)}
+.welcome-actions{display:flex;align-items:center;gap:10px}
+.welcome-actions button{min-height:46px}
+.welcome-spacer{flex:1}
+@media(max-width:480px){
+  .welcome-dlg{padding:20px 18px 18px;border-radius:22px}
+  .welcome-stage{height:116px}.welcome-orb{width:80px;height:80px;font-size:33px;border-radius:26px}
+  .welcome-copy h3{font-size:22px}.welcome-copy{min-height:164px}
+}
+@media(prefers-reduced-motion:reduce){
+  .welcome-dlg[open],.welcome-pop,.welcome-in,.welcome-orbit i{animation:none}
+  .welcome-dot{transition:none}
+}

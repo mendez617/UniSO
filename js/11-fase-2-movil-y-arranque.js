@@ -212,7 +212,115 @@ if(typeof window!=='undefined'&&window.addEventListener){
 v23ApplyHash();
 
 
+
+/* Guía de bienvenida: solo la primera vez en este equipo.
+   La marca vive en localStorage (no viaja en respaldos/sincronización).
+   Quien ya tiene datos guardados nunca la ve: se marca en silencio.
+   Se puede reabrir cuando quiera desde el cajón ☰. */
+const WELCOME_KEY='uniso-bienvenida-v1';
+const WELCOME_STEPS=[
+ {icon:'✦',title:'Bienvenido a UniSO',body:'Todo tu semestre en un solo lugar, sin mezclarlo con los demás.',
+  points:['Semestres separados, siempre','Funciona en tu equipo, sin cuenta']},
+ {icon:'▦',title:'Materias y horario',body:'Cada materia guarda solo lo suyo.',
+  points:['Tareas, exámenes y apuntes','Calificaciones por unidad y recursos','Horario semanal en Inicio']},
+ {icon:'✎',title:'Captura rápida y Bandeja',body:'Escribe como hablas y UniSO lo ordena.',
+  points:['«Entregar reporte de POO mañana»','Sin fecha va a Bandeja, no se pierde']},
+ {icon:'▤',title:'Calendario y Estudio',body:'Lo que viene y cómo prepararte, de un vistazo.',
+  points:['Clases, tareas y exámenes por color','Flashcards, simulacros y Pomodoro']},
+ {icon:'⌘K',title:'Buscar, Asistente y Ajustes',body:'Encuentra todo en segundos y cuida tus datos.',
+  points:['Buscar ⌘K en toda la app','Asistente para preguntar y capturar','Ajustes: temas, respaldos y sincronización']}
+];
+let _welcomeStep=0;
+function welcomeHasUserData(d){
+  if(!d||typeof d!=='object')return false;
+  if(d.meta&&d.meta.updatedAt)return true;
+  return ['tasks','exams','notes','classes','grades','resources','events','inbox',
+    'flashcards','questions','mockExams','projects','concepts','topics']
+    .some(k=>Array.isArray(d[k])&&d[k].length>0);
+}
+/* 'show' = persona nueva · 'mark' = ya usaba la app, marcar sin mostrar · 'none' = ya vista */
+function welcomeDecision(flag,d,portable){
+  if(flag)return'none';
+  if(portable||welcomeHasUserData(d))return'mark';
+  return'show';
+}
+function welcomeMarkSeen(){
+  try{localStorage.setItem(WELCOME_KEY,'vista')}catch(e){}
+}
+function welcomeRender(){
+  const step=WELCOME_STEPS[_welcomeStep];
+  const orb=$('welcomeOrb'),title=$('welcomeTitle'),body=$('welcomeBody'),
+        points=$('welcomePoints'),dots=$('welcomeDots'),
+        back=$('welcomeBackBtn'),next=$('welcomeNextBtn'),skip=$('welcomeSkipBtn'),
+        copy=$('welcomeCopy');
+  if(!step||!title)return;
+  if(orb)orb.textContent=step.icon;
+  title.textContent=step.title;
+  if(body)body.textContent=step.body;
+  if(points)points.innerHTML=step.points.map(x=>'<li>'+esc(x)+'</li>').join('');
+  if(dots)dots.innerHTML=WELCOME_STEPS.map((_,i)=>
+    '<button type="button" class="welcome-dot'+(i===_welcomeStep?' on':'')+'" aria-label="Paso '+(i+1)+' de '+WELCOME_STEPS.length+'" onclick="welcomeGo('+i+')"></button>').join('');
+  const last=_welcomeStep===WELCOME_STEPS.length-1;
+  if(back)back.hidden=_welcomeStep===0;
+  if(skip)skip.hidden=last;
+  if(next)next.textContent=last?'Empezar':'Siguiente';
+  if(copy){copy.classList.remove('welcome-in');void copy.offsetWidth;copy.classList.add('welcome-in')}
+  if(orb){orb.classList.remove('welcome-pop');void orb.offsetWidth;orb.classList.add('welcome-pop')}
+}
+function openWelcome(manual){
+  const dlg=$('welcomeDlg');if(!dlg)return false;
+  _welcomeStep=0;welcomeRender();
+  if(!manual)welcomeMarkSeen(); /* se marca al abrir: cerrar a la mitad no la repite */
+  try{if(!dlg.open)dlg.showModal()}catch(e){dlg.setAttribute('open','')}
+  const next=$('welcomeNextBtn');if(next&&next.focus)next.focus();
+  return true;
+}
+function welcomeClose(){
+  const dlg=$('welcomeDlg');if(!dlg)return;
+  try{if(dlg.open)dlg.close()}catch(e){dlg.removeAttribute('open')}
+}
+function welcomeGo(i){
+  _welcomeStep=Math.max(0,Math.min(WELCOME_STEPS.length-1,Number(i)||0));
+  welcomeRender();
+}
+function welcomeNext(){
+  if(_welcomeStep>=WELCOME_STEPS.length-1){welcomeMarkSeen();welcomeClose();return}
+  welcomeGo(_welcomeStep+1);
+}
+function welcomeBack(){welcomeGo(_welcomeStep-1)}
+function welcomeSkip(){welcomeMarkSeen();welcomeClose()}
+function maybeWelcome(){
+  let flag=null;
+  try{flag=localStorage.getItem(WELCOME_KEY)}catch(e){}
+  const decide=(d,portable)=>{
+    const r=welcomeDecision(flag,d,portable);
+    if(r==='mark')welcomeMarkSeen();
+    else if(r==='show')openWelcome(false);
+    return r;
+  };
+  if(flag)return decide(db,false);
+  /* La copia interna (IndexedDB) puede traer datos de un usuario existente
+     aunque localStorage esté vacío: se revisa antes de mostrar nada. */
+  if(typeof idbState==='function'){
+    return idbState('get').then(st=>{
+      if(st&&welcomeHasUserData(st)){welcomeMarkSeen();return'mark'}
+      return decide(db,!!(typeof window!=='undefined'&&window.__PORTABLE_STATE__));
+    }).catch(()=>decide(db,false));
+  }
+  return decide(db,false);
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('keydown',e=>{
+    const dlg=$('welcomeDlg');
+    if(!dlg||!dlg.open)return;
+    if(e.key==='ArrowRight'){e.preventDefault();welcomeNext()}
+    else if(e.key==='ArrowLeft'){e.preventDefault();welcomeBack()}
+    else if(e.key==='Escape'){welcomeMarkSeen()}
+  });
+}
+
 render();
+maybeWelcome();
 mascotShow();
 updateAIStatus();
 if($('v25ConfirmOk'))$('v25ConfirmOk').onclick=()=>_v25ConfirmDone(true);
