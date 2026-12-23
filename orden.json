@@ -1,4 +1,6 @@
 {
+  "version": "UniSO v27 Beta — Fase A de estabilización",
+  "schemaVersion": 6,
   "css": [
     "01-base-y-componentes.css",
     "02-calendario-y-estudio.css",
@@ -26,7 +28,5 @@
     "12-apuntes-biblioteca.js",
     "13-apuntes-editor.js",
     "14-apuntes-estudio-pdf.js"
-  ],
-  "sha256_v26": "2148728bb4ec444a0747d51eb0acb071a5a12fb827f0a733e2128a48c9757bd0",
-  "bytes_v26": 433103
+  ]
 }

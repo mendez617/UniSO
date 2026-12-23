@@ -292,3 +292,10 @@ body::after{
 @media print{
   body::after{display:none!important}
 }
+
+/* Fase A: arranque seguro; nada editable hasta resolver IndexedDB. */
+body.booting>*:not(#bootRecovery){visibility:hidden!important}
+#bootRecovery{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);color:var(--text);padding:24px}
+body:not(.booting) #bootRecovery{display:none}
+.boot-card{max-width:420px;text-align:center}
+#bootImportLabel{display:inline-block;margin-top:16px;cursor:pointer;text-decoration:underline}

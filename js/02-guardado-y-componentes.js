@@ -83,7 +83,9 @@ function undoLast(){
   if(!undoStack.length){v25Toast('No hay cambios recientes para deshacer.');return}
   lastSaved=undoStack.pop();
   db=validateImport(JSON.parse(lastSaved));
-  rawSave();render();
+  rawSave();
+  clearTimeout(saveTimer);saveTimer=setTimeout(writeLinked,600); /* Fase A: deshacer también sincroniza */
+  render();
   if($('ai').classList.contains('open'))bot('Cambio deshecho.');
   else v25Toast('Cambio deshecho.');
 }

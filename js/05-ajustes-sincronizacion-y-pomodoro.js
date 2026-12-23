@@ -70,6 +70,7 @@ function renderSyncState(){
   if(!linkedHandle&&syncState.status==='sin-vincular'){txt='Sin vincular. Vincula un archivo en tu carpeta de iCloud Drive o Google Drive (Chrome), o usa exportar/importar abajo.'}
   else if(syncState.status==='conflicto'){txt='⚠ Conflicto: el archivo y esta Mac cambiaron. Nada se sobrescribió; elige qué versión manda en «Sincronizar ahora».';short='⚠ Conflicto de sincronización'}
   else if(syncState.status==='permiso'){txt='⚠ Sin permiso para el archivo vinculado. Toca «Volver a vincular» para dar acceso otra vez.';short='⚠ Sincronización sin permiso'}
+  else if(syncState.status==='exportado-pendiente'){txt='Exportado, pendiente de colocar/verificar: guarda el archivo descargado en iCloud Drive o Google Drive y luego impórtalo/confírmalo en el otro equipo. UniSO no puede confirmar que Drive ya lo subió.';short='Exportado, pendiente de verificar'}
   else if(syncState.status==='error'){txt='⚠ No se pudo sincronizar con el archivo; tus cambios siguen guardados en esta Mac y pendientes de subir.';short='⚠ Cambios sin subir'}
   else if(dirty||syncState.pending){txt='Cambios sin subir al archivo'+(linkedName?' «'+linkedName+'»':'')+'. Se sincronizan al volver el archivo/la conexión o con «Sincronizar ahora».';short='Cambios sin subir'}
   else if(syncState.hash){txt='Sincronizado en archivo'+(syncState.fileName?' «'+syncState.fileName+'»':'')+' · revisión '+syncState.revision+(syncState.savedAt?' · '+syncTime(syncState.savedAt):'')+(syncState.device?' · última versión de '+syncState.device:'')+'.';short='Sincronizado '+syncTime(syncState.savedAt)}
@@ -255,9 +256,9 @@ function exportSyncFile(){
   a.href=URL.createObjectURL(new Blob([JSON.stringify(env,null,2)],{type:'application/json'}));
   a.download='uniso-sincronizacion.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  setSyncStatus(linkedHandle?'sincronizado':'sin-vincular',{revision:env.revision,hash:env.hash,
-    device:env.device,savedAt:env.savedAt,fileName:linkedName||'uniso-sincronizacion.json',pending:false});
-  v25Toast('Archivo de sincronización exportado (revisión '+env.revision+', sin secretos). Guárdalo en iCloud Drive o Google Drive.');
+  /* Fase A: exportar NO sincroniza ni avanza la base revisión/hash. */
+  setSyncStatus('exportado-pendiente',{pending:true,exportedRevision:env.revision,exportedHash:env.hash,exportedAt:env.savedAt});
+  v25Toast('Archivo exportado (revisión propuesta '+env.revision+', sin secretos), pendiente de colocar/verificar. Guárdalo en iCloud Drive o Google Drive; UniSO no puede confirmar que Drive ya lo subió.');
 }
 async function importSyncParsed(parsed,byteLength){
   const env=UniPure.parseSyncFile(parsed);
@@ -296,19 +297,37 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLinke
 window.addEventListener('online',()=>{if(linkedHandle)syncNow(false)});
 window.addEventListener('offline',()=>{if(linkedHandle)setSyncStatus('error',{pending:true})});
 
-function portableCopy(){
-  db.meta.updatedAt=new Date().toISOString();rawSave();
-  const clone=document.documentElement.cloneNode(true);
-  const v=clone.querySelector('#view');if(v)v.innerHTML='';
-  clone.querySelectorAll('dialog[open]').forEach(d=>d.removeAttribute('open'));
-  const rb=clone.querySelector('#resBody');if(rb)rb.innerHTML='';
-  let html='<!doctype html>\n'+clone.outerHTML;
-  const payload='window.__PORTABLE_STATE__='+JSON.stringify(UniPure.stripSecrets(db)).replace(/</g,'\\u003c')+';'; /* sin secretos en la copia portátil */
-  html=html.replace(/\/\*__PORTABLE_STATE__\*\/[\s\S]*?\/\*__PORTABLE_END__\*\//,
-    '/*__PORTABLE_STATE__*/'+payload+'/*__PORTABLE_END__*/');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-  a.download='UniSO_portatil.html';a.click();
+async function portableCopy(){
+  try{
+    db.meta.updatedAt=new Date().toISOString();rawSave();
+    const clone=document.documentElement.cloneNode(true);
+    const v=clone.querySelector('#view');if(v)v.innerHTML='';
+    clone.querySelectorAll('dialog[open]').forEach(d=>d.removeAttribute('open'));
+    const rb=clone.querySelector('#resBody');if(rb)rb.innerHTML='';
+    clone.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]').forEach(el=>el.remove());
+    const inline=async(el,attr,tag)=>{
+      const href=el.getAttribute(attr);if(!href)return;
+      const res=await fetch(href,{cache:'no-store'});
+      if(!res.ok)throw new Error('No se pudo leer '+href);
+      const code=await res.text();
+      const node=document.createElement(tag);node.textContent=code;el.replaceWith(node);
+    };
+    for(const el of [...clone.querySelectorAll('link[rel="stylesheet"][href]')])await inline(el,'href','style');
+    for(const el of [...clone.querySelectorAll('script[src]')])await inline(el,'src','script');
+    let html='<!doctype html>\n'+clone.outerHTML;
+    const payload='window.__PORTABLE_STATE__='+JSON.stringify(UniPure.stripSecrets(db)).replace(/</g,'\\u003c')+';';
+    if(!/\/\*__PORTABLE_STATE__\*\/[\s\S]*?\/\*__PORTABLE_END__\*\//.test(html))throw new Error('No se encontró el marcador de estado portátil.');
+    html=html.replace(/\/\*__PORTABLE_STATE__\*\/[\s\S]*?\/\*__PORTABLE_END__\*\//,
+      '/*__PORTABLE_STATE__*/'+payload+'/*__PORTABLE_END__*/');
+    if(/(?:href|src)=["'](?:css\/|js\/|manifest\.webmanifest|icons\/)/.test(html))throw new Error('La copia seguiría dependiendo de archivos del proyecto.');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+    a.download='UniSO_portatil.html';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    v25Toast('Copia portátil autónoma descargada (sin secretos).');
+  }catch(e){
+    v25Toast('No se generó la copia portátil: '+(e&&e.message?e.message:'error desconocido')+'. No se descargó ningún archivo roto.');
+  }
 }
 
 function summaryText(){

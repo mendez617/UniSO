@@ -554,24 +554,62 @@ if(typeof document!=='undefined'&&document.addEventListener){
   });
 }
 
-render();
-maybeWelcome();
-mascotShow();
-updateAIStatus();
-if($('v25ConfirmOk'))$('v25ConfirmOk').onclick=()=>_v25ConfirmDone(true);
-if($('v25ConfirmCancel'))$('v25ConfirmCancel').onclick=()=>_v25ConfirmDone(false);
-if($('v25ConfirmDlg')&&typeof $('v25ConfirmDlg').addEventListener==='function')$('v25ConfirmDlg').addEventListener('cancel',()=>_v25ConfirmDone(false));
-_v25BackupsReady.then(()=>autoDailyBackup());
-idbState('get').then(st=>{
-  if(!st)return;
+/* Fase A · Arranque seguro.
+   Comparación determinista: candidatos válidos local/portátil/IndexedDB;
+   gana meta.updatedAt más reciente; empate: con datos antes que vacío y
+   luego portátil > local > IndexedDB. Si local está corrupto y no hay
+   candidato válido, pantalla de recuperación sin guardar encima. */
+function bootCandidate(source,raw){
+  if(!raw||typeof raw!=='object')return{source,valid:false,data:null,updatedAt:'',hasData:false};
   try{
-    if(!st.schemaVersion||st.schemaVersion<6)pushBackup('antes de migración v18 actividad/calendario (IndexedDB)',st);
-    const p=validateImport(JSON.parse(JSON.stringify(st)));
-    const curT=(db.meta&&db.meta.updatedAt)||'',idbT=(p.meta&&p.meta.updatedAt)||'';
-    if(idbT>curT){db=p;db.settings=db.settings||{};if(!['dark','light'].includes(db.settings.theme))db.settings.theme='light';if(!db.schemaVersion||db.schemaVersion<6){db.schemaVersion=6;db.events=db.events||[];db.inbox=db.inbox||[];['syllabusUnits','topics','flashcards','questions','mockExams','projects','concepts'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]})}lastSaved=JSON.stringify(db);rawSave();render()}
-    else rawSave();
-  }catch(e){rawSave()}
-});
+    const data=validateImport(JSON.parse(JSON.stringify(raw)));
+    return{source,valid:true,data,updatedAt:String((data.meta&&data.meta.updatedAt)||''),hasData:welcomeHasUserData(data)};
+  }catch(e){return{source,valid:false,data:null,updatedAt:'',hasData:false}}
+}
+function bootShowRecovery(){
+  document.body.classList.add('booting');
+  const t=$('bootRecoveryText'),label=$('bootImportLabel');
+  if(t)t.textContent='No pude recuperar una copia válida de tus datos. No borré nada. Importa un respaldo JSON para continuar.';
+  if(label)label.hidden=false;
+}
+async function bootImportBackup(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  try{
+    const parsed=JSON.parse(await f.text());
+    const raw=parsed&&parsed.unisoSync===1?parsed.data:parsed;
+    db=validateImport(raw,true,f.size);
+    lastSaved=JSON.stringify(db);rawSave();
+    document.body.classList.remove('booting');render();maybeWelcome();mascotShow();updateAIStatus();
+  }catch(e){
+    const t=$('bootRecoveryText');if(t)t.textContent='Ese respaldo no es válido; tus copias dañadas siguen intactas. Prueba con otro JSON.';
+  }
+}
+async function bootUniSO(){
+  let idbRaw=null;
+  try{idbRaw=await idbState('get')}catch(e){idbRaw=null}
+  const localInfo=window.__UNISO_BOOT_LOCAL__||{exists:false,corrupt:false};
+  const candidates=[
+    bootCandidate('local',localInfo.corrupt?null:db),
+    bootCandidate('portable',window.__PORTABLE_STATE__||null),
+    bootCandidate('indexeddb',idbRaw)
+  ];
+  const chosen=UniPure.chooseBootCandidate(candidates);
+  if(localInfo.corrupt&&!chosen){bootShowRecovery();return}
+  if(chosen){
+    db=chosen.data;
+    db.settings=db.settings||fresh().settings;
+    if(!['dark','light'].includes(db.settings.theme))db.settings.theme='light';
+    lastSaved=JSON.stringify(db);
+    rawSave(); /* repara la copia que falte con el candidato ganador, nunca con vacío si hay válido */
+  }
+  document.body.classList.remove('booting');
+  render();maybeWelcome();mascotShow();updateAIStatus();
+  if($('v25ConfirmOk'))$('v25ConfirmOk').onclick=()=>_v25ConfirmDone(true);
+  if($('v25ConfirmCancel'))$('v25ConfirmCancel').onclick=()=>_v25ConfirmDone(false);
+  if($('v25ConfirmDlg')&&typeof $('v25ConfirmDlg').addEventListener==='function')$('v25ConfirmDlg').addEventListener('cancel',()=>_v25ConfirmDone(false));
+  _v25BackupsReady.then(()=>autoDailyBackup());
+}
+bootUniSO();
 
 /* =====================================================================
    PWA instalable: manifest + service worker (sin botón en el menú).
@@ -579,7 +617,7 @@ idbState('get').then(st=>{
    no se registra nada, para no cambiar el flujo de pruebas en VS Code.
    ===================================================================== */
 function pwaInstallable(){
-  return typeof window!=='undefined'&&window.location&&window.location.protocol==='https:'&&'serviceWorker' in navigator;
+  return typeof window!=='undefined'&&!window.__PORTABLE_STATE__&&window.location&&window.location.protocol==='https:'&&'serviceWorker' in navigator;
 }
 if(typeof window!=='undefined'&&window.addEventListener){
   if(pwaInstallable()){

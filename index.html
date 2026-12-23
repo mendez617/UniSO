@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UniSO · TecNm</title><!-- UniSO v26 Fase 4 (esquema 6): sincronización por archivo iCloud/Drive con sobre revisión/hash, conflictos sin sobrescribir en silencio, guardado verificado y flujo manual Safari. Solo Mac; Samsung congelado. -->
+<title>UniSO · TecNm</title><!-- UniSO v27 Beta — Fase A de estabilización (esquema 6): código separado 9 CSS/15 JS, arranque seguro IndexedDB, copia portátil autónoma y sincronización honesta. Solo Mac; Samsung congelado. -->
 <link rel="stylesheet" href="css/01-base-y-componentes.css">
 <link rel="stylesheet" href="css/02-calendario-y-estudio.css">
 <link rel="stylesheet" href="css/03-encabezado-y-calendario-pastel.css">
@@ -22,7 +22,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="UniSO">
 </head>
-<body class="light">
+<body class="light booting">
+<div id="bootRecovery" role="status" aria-live="polite"><div class="boot-card"><h1>UniSO</h1><p id="bootRecoveryText">Recuperando tus datos…</p><label id="bootImportLabel" hidden>Importar respaldo JSON <input id="bootImport" type="file" accept="application/json,.json" onchange="bootImportBackup(this)"></label></div></div>
 
 <header class="topbar">
   <div class="topbar-inner">

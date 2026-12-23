@@ -639,7 +639,18 @@ const UniPure=(()=>{
     if(fileChanged&&!localDirty)return'load';
     return'conflict';
   }
-  return{syncHash,syncDataHash,makeSyncEnvelope,parseSyncFile,syncDecision,ID_RE,DAYS,esc,norm,isValidDateStr,daysUntil,isUpcoming,isOverdue,mins,overlaps,classError,findClash,gradeError,gradeStats,neededGrade,simulate,safeUrl,validCredits,subjectError,pomoRemaining,pomoElapsed,pomoFinishDue,pruneBackups,capUndoStack,stripSecrets,integrityReport,validateImportData,LIMITS,BACKUP_MAX_COUNT,BACKUP_MAX_CHARS,BACKUP_LOCAL_MAX_COUNT,BACKUP_LOCAL_MAX_CHARS,UNDO_MAX_COUNT,UNDO_MAX_CHARS,LOCAL_WARN_CHARS,TOPIC_STATUSES,TOPIC_STATUS_LABEL,TOPIC_WEIGHT,topicProgressValue,progressOfTopics,addDaysIso,srsNext,isDue,parseTags,unitError,topicError,flashcardError,questionError,scoreMock,projectProgress,projectError,CONCEPT_KINDS,conceptError,pushNoteHistory,subjectPerformance,creditsSummary,semesterHistory,gradeEvolution,trendOf,masteryByTopic,studySuggestions};
+  function chooseBootCandidate(candidates){
+    const rank={portable:3,local:2,indexeddb:1};
+    const valid=(candidates||[]).filter(c=>c&&c.valid&&c.data);
+    if(!valid.length)return null;
+    return valid.slice().sort((a,b)=>{
+      const ta=String(a.updatedAt||''),tb=String(b.updatedAt||'');
+      if(ta!==tb)return tb.localeCompare(ta);
+      if(!!a.hasData!==!!b.hasData)return a.hasData?-1:1;
+      return (rank[b.source]||0)-(rank[a.source]||0);
+    })[0];
+  }
+  return{chooseBootCandidate,syncHash,syncDataHash,makeSyncEnvelope,parseSyncFile,syncDecision,ID_RE,DAYS,esc,norm,isValidDateStr,daysUntil,isUpcoming,isOverdue,mins,overlaps,classError,findClash,gradeError,gradeStats,neededGrade,simulate,safeUrl,validCredits,subjectError,pomoRemaining,pomoElapsed,pomoFinishDue,pruneBackups,capUndoStack,stripSecrets,integrityReport,validateImportData,LIMITS,BACKUP_MAX_COUNT,BACKUP_MAX_CHARS,BACKUP_LOCAL_MAX_COUNT,BACKUP_LOCAL_MAX_CHARS,UNDO_MAX_COUNT,UNDO_MAX_CHARS,LOCAL_WARN_CHARS,TOPIC_STATUSES,TOPIC_STATUS_LABEL,TOPIC_WEIGHT,topicProgressValue,progressOfTopics,addDaysIso,srsNext,isDue,parseTags,unitError,topicError,flashcardError,questionError,scoreMock,projectProgress,projectError,CONCEPT_KINDS,conceptError,pushNoteHistory,subjectPerformance,creditsSummary,semesterHistory,gradeEvolution,trendOf,masteryByTopic,studySuggestions};
 })();
 /*PURE-END*/
 
@@ -889,8 +900,11 @@ function validateImport(d,strict,byteLength){
 }
 
 function load(){
+  window.__UNISO_BOOT_LOCAL__={exists:false,corrupt:false};
   try{
-    let d=JSON.parse(localStorage.getItem(KEY));
+    const raw=localStorage.getItem(KEY);
+    window.__UNISO_BOOT_LOCAL__.exists=raw!=null&&raw!=='';
+    let d=JSON.parse(raw);
     if(d){if(!d.schemaVersion||d.schemaVersion<6){try{localStorage.setItem(KEY+'-backup-antes-v18',JSON.stringify(d))}catch(e){}}return validateImport(d)}
     d=JSON.parse(localStorage.getItem('tecnm-luis-v2'));
     if(d){d.settings=fresh().settings;return validateImport(d)}
@@ -903,7 +917,7 @@ function load(){
       base.tasks=conv(old.tasks);base.exams=conv(old.exams);base.notes=conv(old.notes);
       return base;
     }
-  }catch(e){}
+  }catch(e){window.__UNISO_BOOT_LOCAL__.corrupt=!!window.__UNISO_BOOT_LOCAL__.exists}
   return fresh();
 }
 
