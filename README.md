@@ -3,7 +3,7 @@
 Código fuente separado y conectado de UniSO. La fuente de verdad es
 `index.html` + `css/` (9 archivos) + `js/` (15 archivos), en el orden de
 `orden.json`. No hay `dist/` permanente duplicado. La marquita BETA
-transparente sigue visible abajo al centro sin bloquear toques.
+transparente va en el encabezado, junto al nombre, sin bloquear toques.
 
 ## Qué contiene esta versión
 - Esquema 6 y compatibilidad JSON anteriores.
