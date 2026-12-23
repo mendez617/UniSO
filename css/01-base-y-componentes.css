@@ -262,7 +262,7 @@ body::after{
   left:50%;
   bottom:max(10px,env(safe-area-inset-bottom,0px));
   transform:translateX(-50%);
-  z-index:45;
+  z-index:70;
   padding:3px 8px;
   border:1px solid color-mix(in srgb,var(--border-strong) 72%,transparent);
   border-radius:999px;
