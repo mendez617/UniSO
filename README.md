@@ -16,6 +16,17 @@ transparente sigue visible abajo al centro sin bloquear toques.
   recupera la copia válida más reciente entre local, portátil e IndexedDB.
 - Deshacer programa la escritura al archivo vinculado con el mismo debounce.
 
+## Fase A.1 (correcciones de auditoría)
+- Un estado vacío nunca pisa candidatos válidos con datos, aunque sea más nuevo.
+- Sincronización y guardado vinculado esperan a que termine el arranque seguro.
+- La copia portátil limpia el clon (sin diálogos abiertos, mensajes, toasts
+  ni estado visual de sincronización). Flujo exacto para generarla: abrir
+  UniSO desde Live Server en VS Code (o desde el archivo único) y tocar
+  «Guardar copia portátil»; desde `file://` multifile el navegador puede
+  bloquear leer CSS/JS y la app lo dice sin descargar un archivo roto.
+- Importar en recuperación verifica la huella del sobre de sincronización.
+- El service worker ya no enmascara faltantes esenciales (PWA completa: Fase B).
+
 ## Construir archivo único temporal
 ```
 node construir.mjs --out /tmp/UniSO-v27-beta.html

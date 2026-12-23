@@ -554,16 +554,17 @@ if(typeof document!=='undefined'&&document.addEventListener){
   });
 }
 
-/* Fase A · Arranque seguro.
-   Comparación determinista: candidatos válidos local/portátil/IndexedDB;
-   gana meta.updatedAt más reciente; empate: con datos antes que vacío y
-   luego portátil > local > IndexedDB. Si local está corrupto y no hay
-   candidato válido, pantalla de recuperación sin guardar encima. */
+/* Fase A/A.1 · Arranque seguro.
+   Comparación determinista: si algún candidato válido tiene datos, un
+   vacío nunca gana aunque su updatedAt sea más reciente. Entre candidatos
+   con datos gana updatedAt más reciente; empate: portátil > local >
+   IndexedDB. Sync/guardado vinculado esperan a setBootReady(). Si local
+   está corrupto y no hay candidato válido, recuperación sin guardar encima. */
 function bootCandidate(source,raw){
   if(!raw||typeof raw!=='object')return{source,valid:false,data:null,updatedAt:'',hasData:false};
   try{
     const data=validateImport(JSON.parse(JSON.stringify(raw)));
-    return{source,valid:true,data,updatedAt:String((data.meta&&data.meta.updatedAt)||''),hasData:welcomeHasUserData(data)};
+    return{source,valid:true,data,updatedAt:String((data.meta&&data.meta.updatedAt)||''),hasData:UniPure.bootHasData(data)}; /* A.1: updatedAt no cuenta como datos */
   }catch(e){return{source,valid:false,data:null,updatedAt:'',hasData:false}}
 }
 function bootShowRecovery(){
@@ -572,16 +573,39 @@ function bootShowRecovery(){
   if(t)t.textContent='No pude recuperar una copia válida de tus datos. No borré nada. Importa un respaldo JSON para continuar.';
   if(label)label.hidden=false;
 }
+let _bootFinished=false;
+function finishBoot(){
+  /* A.1: inicialización única, igual en arranque normal e importación
+     en recuperación. Listeners de confirmación una sola vez. */
+  if(_bootFinished)return;_bootFinished=true;
+  document.body.classList.remove('booting');
+  render();maybeWelcome();mascotShow();updateAIStatus();
+  if($('v25ConfirmOk'))$('v25ConfirmOk').onclick=()=>_v25ConfirmDone(true);
+  if($('v25ConfirmCancel'))$('v25ConfirmCancel').onclick=()=>_v25ConfirmDone(false);
+  const dlg=$('v25ConfirmDlg');
+  if(dlg&&typeof dlg.addEventListener==='function'&&!dlg.dataset.bootWired){
+    dlg.dataset.bootWired='1';
+    dlg.addEventListener('cancel',()=>_v25ConfirmDone(false));
+  }
+  if(typeof renderSyncState==='function')renderSyncState();
+  _v25BackupsReady.then(()=>autoDailyBackup());
+  setBootReady(); /* recién ahora sync/guardado vinculado */
+}
 async function bootImportBackup(inp){
   const f=inp.files[0];inp.value='';if(!f)return;
   try{
     const parsed=JSON.parse(await f.text());
-    const raw=parsed&&parsed.unisoSync===1?parsed.data:parsed;
+    let raw=parsed;
+    if(parsed&&parsed.unisoSync===1){
+      const env=UniPure.parseSyncFile(parsed);
+      if(!env||!env.hashOk)throw new Error('huella de sincronización no coincide');
+      raw=env.data;
+    }
     db=validateImport(raw,true,f.size);
-    lastSaved=JSON.stringify(db);rawSave();
-    document.body.classList.remove('booting');render();maybeWelcome();mascotShow();updateAIStatus();
+    lastSaved=JSON.stringify(db);rawSave(true);
+    finishBoot();
   }catch(e){
-    const t=$('bootRecoveryText');if(t)t.textContent='Ese respaldo no es válido; tus copias dañadas siguen intactas. Prueba con otro JSON.';
+    const t=$('bootRecoveryText');if(t)t.textContent='Ese respaldo no es válido o su huella no coincide; tus copias dañadas siguen intactas. Prueba con otro JSON.';
   }
 }
 async function bootUniSO(){
@@ -589,7 +613,7 @@ async function bootUniSO(){
   try{idbRaw=await idbState('get')}catch(e){idbRaw=null}
   const localInfo=window.__UNISO_BOOT_LOCAL__||{exists:false,corrupt:false};
   const candidates=[
-    bootCandidate('local',localInfo.corrupt?null:db),
+    bootCandidate('local',localInfo.corrupt?null:(window.__UNISO_BOOT_LOCAL_DATA__||db)),
     bootCandidate('portable',window.__PORTABLE_STATE__||null),
     bootCandidate('indexeddb',idbRaw)
   ];
@@ -600,14 +624,9 @@ async function bootUniSO(){
     db.settings=db.settings||fresh().settings;
     if(!['dark','light'].includes(db.settings.theme))db.settings.theme='light';
     lastSaved=JSON.stringify(db);
-    rawSave(); /* repara la copia que falte con el candidato ganador, nunca con vacío si hay válido */
+    rawSave(true); /* repara con el ganador; vacío nunca pisa datos (A.1) */
   }
-  document.body.classList.remove('booting');
-  render();maybeWelcome();mascotShow();updateAIStatus();
-  if($('v25ConfirmOk'))$('v25ConfirmOk').onclick=()=>_v25ConfirmDone(true);
-  if($('v25ConfirmCancel'))$('v25ConfirmCancel').onclick=()=>_v25ConfirmDone(false);
-  if($('v25ConfirmDlg')&&typeof $('v25ConfirmDlg').addEventListener==='function')$('v25ConfirmDlg').addEventListener('cancel',()=>_v25ConfirmDone(false));
-  _v25BackupsReady.then(()=>autoDailyBackup());
+  finishBoot();
 }
 bootUniSO();
 

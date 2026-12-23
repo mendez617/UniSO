@@ -639,18 +639,32 @@ const UniPure=(()=>{
     if(fileChanged&&!localDirty)return'load';
     return'conflict';
   }
+  /* Fase A.1: ¿hay contenido real del usuario? meta.updatedAt NO cuenta:
+     un estado vacío recién guardado también lo tiene. */
+  function bootHasData(d){
+    if(!d||typeof d!=='object')return false;
+    return ['subjects','tasks','exams','notes','classes','grades','resources','events','inbox',
+      'flashcards','questions','mockExams','projects','concepts','topics','semesters']
+      .some(k=>Array.isArray(d[k])&&d[k].some(x=>x&&(k!=='semesters'||x.name&&!/^(Primer|Segundo) Semestre$/.test(x.name)||x.subjects)))
+      ||!!(d.meta&&Array.isArray(d.meta.focusLog)&&d.meta.focusLog.length)
+      ||!!(d.settings&&(d.settings.userName||d.settings.name));
+  }
+  /* Fase A.1: si existe candidato válido CON datos, uno vacío nunca gana
+     aunque su updatedAt sea más reciente. Entre candidatos con datos:
+     updatedAt más reciente; empate: portátil > local > IndexedDB. */
   function chooseBootCandidate(candidates){
     const rank={portable:3,local:2,indexeddb:1};
     const valid=(candidates||[]).filter(c=>c&&c.valid&&c.data);
     if(!valid.length)return null;
-    return valid.slice().sort((a,b)=>{
+    const withData=valid.filter(c=>c.hasData);
+    const pool=withData.length?withData:valid;
+    return pool.slice().sort((a,b)=>{
       const ta=String(a.updatedAt||''),tb=String(b.updatedAt||'');
       if(ta!==tb)return tb.localeCompare(ta);
-      if(!!a.hasData!==!!b.hasData)return a.hasData?-1:1;
       return (rank[b.source]||0)-(rank[a.source]||0);
     })[0];
   }
-  return{chooseBootCandidate,syncHash,syncDataHash,makeSyncEnvelope,parseSyncFile,syncDecision,ID_RE,DAYS,esc,norm,isValidDateStr,daysUntil,isUpcoming,isOverdue,mins,overlaps,classError,findClash,gradeError,gradeStats,neededGrade,simulate,safeUrl,validCredits,subjectError,pomoRemaining,pomoElapsed,pomoFinishDue,pruneBackups,capUndoStack,stripSecrets,integrityReport,validateImportData,LIMITS,BACKUP_MAX_COUNT,BACKUP_MAX_CHARS,BACKUP_LOCAL_MAX_COUNT,BACKUP_LOCAL_MAX_CHARS,UNDO_MAX_COUNT,UNDO_MAX_CHARS,LOCAL_WARN_CHARS,TOPIC_STATUSES,TOPIC_STATUS_LABEL,TOPIC_WEIGHT,topicProgressValue,progressOfTopics,addDaysIso,srsNext,isDue,parseTags,unitError,topicError,flashcardError,questionError,scoreMock,projectProgress,projectError,CONCEPT_KINDS,conceptError,pushNoteHistory,subjectPerformance,creditsSummary,semesterHistory,gradeEvolution,trendOf,masteryByTopic,studySuggestions};
+  return{chooseBootCandidate,bootHasData,syncHash,syncDataHash,makeSyncEnvelope,parseSyncFile,syncDecision,ID_RE,DAYS,esc,norm,isValidDateStr,daysUntil,isUpcoming,isOverdue,mins,overlaps,classError,findClash,gradeError,gradeStats,neededGrade,simulate,safeUrl,validCredits,subjectError,pomoRemaining,pomoElapsed,pomoFinishDue,pruneBackups,capUndoStack,stripSecrets,integrityReport,validateImportData,LIMITS,BACKUP_MAX_COUNT,BACKUP_MAX_CHARS,BACKUP_LOCAL_MAX_COUNT,BACKUP_LOCAL_MAX_CHARS,UNDO_MAX_COUNT,UNDO_MAX_CHARS,LOCAL_WARN_CHARS,TOPIC_STATUSES,TOPIC_STATUS_LABEL,TOPIC_WEIGHT,topicProgressValue,progressOfTopics,addDaysIso,srsNext,isDue,parseTags,unitError,topicError,flashcardError,questionError,scoreMock,projectProgress,projectError,CONCEPT_KINDS,conceptError,pushNoteHistory,subjectPerformance,creditsSummary,semesterHistory,gradeEvolution,trendOf,masteryByTopic,studySuggestions};
 })();
 /*PURE-END*/
 
@@ -922,12 +936,13 @@ function load(){
 }
 
 let db=load();
+window.__UNISO_BOOT_LOCAL_DATA__=db;
 if(window.__PORTABLE_STATE__){
   try{
     if(!window.__PORTABLE_STATE__.schemaVersion||window.__PORTABLE_STATE__.schemaVersion<6){try{localStorage.setItem(KEY+'-backup-antes-v18',JSON.stringify(window.__PORTABLE_STATE__))}catch(e){}}
     const p=validateImport(JSON.parse(JSON.stringify(window.__PORTABLE_STATE__)));
     const localT=(db.meta&&db.meta.updatedAt)||'',portT=(p.meta&&p.meta.updatedAt)||'9999';
-    if(portT>=localT)db=p;
+    if(portT>=localT&&(UniPure.bootHasData(p)||!UniPure.bootHasData(db)))db=p; /* A.1: portátil vacío no pisa local con datos */
   }catch(e){}
 }
 /* Primera vez: tema claro (fresh). Si el usuario elige oscuro o un tema

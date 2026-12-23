@@ -38,9 +38,11 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      // Uno por uno y tolerante: si un icono PNG aún no está publicado,
-      // la instalación no se cae por eso.
-      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(u))))
+      // Fase A.1: los esenciales (HTML/CSS/JS/manifiesto) NO se enmascaran:
+      // si falta uno, la instalación falla en vez de quedar incompleta en
+      // silencio. Solo los iconos son tolerantes. PWA completa = Fase B.
+      .then(cache => Promise.all(SHELL.filter(u => !u.startsWith('./icons/')).map(u => cache.add(u)))
+        .then(() => Promise.allSettled(SHELL.filter(u => u.startsWith('./icons/')).map(u => cache.add(u)))))
       .then(() => self.skipWaiting())
   );
 });

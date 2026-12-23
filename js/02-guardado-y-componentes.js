@@ -5,6 +5,19 @@ let ui={urg:'todo',tfState:'pend',tfPri:'',subSearch:'',subState:'',noteQ:'',res
 
 /* Persistence & Undo */
 let undoStack=[],lastSaved=JSON.stringify(db),saveTimer=null,linkedHandle=null,linkedName='';
+/* Fase A.1: nada de sync/guardado vinculado antes de que el arranque
+   seguro elija candidato (IndexedDB). Lo pedido antes queda pendiente
+   y se ejecuta una sola vez al terminar el boot. */
+let _bootReady=false,_bootPendingSync=false;
+function scheduleLinkedWrite(){
+  if(!_bootReady){_bootPendingSync=true;return}
+  clearTimeout(saveTimer);saveTimer=setTimeout(writeLinked,600);
+}
+function setBootReady(){
+  if(_bootReady)return;_bootReady=true;
+  if(_bootPendingSync){_bootPendingSync=false;scheduleLinkedWrite()}
+  else if(typeof checkLinked==='function')checkLinked();
+}
 let _idbPromise=null;
 function idbOpen(){
   if(_idbPromise)return _idbPromise;
@@ -47,7 +60,8 @@ function v25QuotaToast(msg){
   if(now-_v25QuotaToastAt<10*60*1000)return;
   _v25QuotaToastAt=now;v25Toast(msg);
 }
-function rawSave(){
+function rawSave(force){
+  if(!_bootReady&&!force)return; /* A.1: no pisar IndexedDB antes de elegir candidato */
   /* v25: nunca fingir guardado. localStorage e IndexedDB se reportan por separado. */
   let localOk=true,localErr=null;
   const json=JSON.stringify(db);
@@ -70,6 +84,7 @@ function rawSave(){
   });
 }
 function save(){
+  if(!_bootReady){_bootPendingSync=true;return} /* A.1: guardado automático espera al boot */
   db.meta=db.meta||{};db.meta.updatedAt=new Date().toISOString();
   const cur=JSON.stringify(db);
   if(cur!==lastSaved){
@@ -77,14 +92,14 @@ function save(){
     lastSaved=cur;
   }
   rawSave();
-  clearTimeout(saveTimer);saveTimer=setTimeout(writeLinked,600);
+  scheduleLinkedWrite();
 }
 function undoLast(){
   if(!undoStack.length){v25Toast('No hay cambios recientes para deshacer.');return}
   lastSaved=undoStack.pop();
   db=validateImport(JSON.parse(lastSaved));
   rawSave();
-  clearTimeout(saveTimer);saveTimer=setTimeout(writeLinked,600); /* Fase A: deshacer también sincroniza */
+  scheduleLinkedWrite(); /* Fase A/A.1: deshacer sincroniza, tras el boot */
   render();
   if($('ai').classList.contains('open'))bot('Cambio deshecho.');
   else v25Toast('Cambio deshecho.');

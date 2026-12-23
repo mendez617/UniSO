@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,statSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const js01=read('js/01-logica-pura-y-datos.js');
@@ -43,7 +43,8 @@ ok('exportSyncFile no avanza base ni marca sincronizado',()=>{
   assert.doesNotMatch(body,/pending:false/);
 });
 ok('undoLast programa escritura vinculada',()=>{
-  assert.match(read('js/02-guardado-y-componentes.js'),/undoLast[\s\S]*setTimeout\(writeLinked,600\)/);
+  const js02=read('js/02-guardado-y-componentes.js');
+  assert.match(js02.slice(js02.indexOf('function undoLast')),/scheduleLinkedWrite\(\)/);
 });
 ok('arranque bloquea hasta IndexedDB y tiene recuperación',()=>{
   assert.match(read('index.html'),/body class="light booting"/);
@@ -64,6 +65,56 @@ ok('construcción reporta v27/hash y no depende de css/js/manifest/icons',()=>{
   const payload='window.__PORTABLE_STATE__='+JSON.stringify(UniPure.stripSecrets(base)).replace(/</g,'\\u003c')+';';
   html=html.replace(/\/\*__PORTABLE_STATE__\*\/[\s\S]*?\/\*__PORTABLE_END__\*\//,'/*__PORTABLE_STATE__*/'+payload+'/*__PORTABLE_END__*/');
   assert.match(html,/__PORTABLE_STATE__=\{"schemaVersion":6/);
-  assert.equal(existsSync(new URL('../dist',import.meta.url)),false);
+  // A.1: una carpeta dist/ ajena no hace fallar; el constructor no la crea ni la usa.
+  const distUrl=new URL('../dist',import.meta.url);
+  const distBefore=existsSync(distUrl)?statSync(distUrl).mtimeMs:null;
+  execFileSync('node',['construir.mjs','--out',out],{cwd:new URL('..',import.meta.url).pathname,encoding:'utf8'});
+  assert.equal(existsSync(distUrl)?statSync(distUrl).mtimeMs:null,distBefore);
 });
-console.log(`\n${n}/${n} pruebas Fase A OK`);
+// --- Fase A.1 ---
+ok('A.1 vacío nuevo no gana a IndexedDB con datos viejo',()=>{
+  const c=UniPure.chooseBootCandidate([
+    {source:'local',valid:true,data:{subjects:[]},updatedAt:'2026-12-22T23:00:00Z',hasData:false},
+    {source:'indexeddb',valid:true,data:{subjects:[{id:'s1'}]},updatedAt:'2026-12-01T00:00:00Z',hasData:true}]);
+  assert.equal(c.source,'indexeddb');
+  assert.equal(UniPure.bootHasData({subjects:[],tasks:[],meta:{updatedAt:'2026-12-22'},settings:{name:''},semesters:[{n:1,name:'Primer Semestre'}]}),false);
+  assert.equal(UniPure.bootHasData({subjects:[{id:'s1'}]}),true);
+});
+{
+  // Comportamiento real del gate de js/02 con writeLinked simulado.
+  const js02=read('js/02-guardado-y-componentes.js');
+  const gate=js02.slice(js02.indexOf('let _bootReady'),js02.indexOf('function idbOpen'));
+  let writes=0;const writeLinked=()=>{writes++};
+  const run=new Function('writeLinked','checkLinked','let saveTimer=null;'+gate+';return{schedule:()=>scheduleLinkedWrite(),ready:()=>setBootReady(),isReady:()=>_bootReady}');
+  const g=run(writeLinked,()=>{});
+  g.schedule();g.schedule();
+  assert.equal(g.isReady(),false);
+  await new Promise(r=>setTimeout(r,700));
+  assert.equal(writes,0); // nada se escribió antes del boot
+  g.ready();
+  await new Promise(r=>setTimeout(r,700));
+  assert.equal(writes,1); // lo pendiente se ejecuta una vez tras el boot
+  n++;console.log('ok - A.1 gate ejecuta pendiente solo tras boot');
+}
+ok('A.1 syncNow/checkLinked guardados por boot y portátil limpia clon',()=>{
+  const js05b=read('js/05-ajustes-sincronizacion-y-pomodoro.js');
+  assert.match(js05b,/async function syncNow[\s\S]{0,120}!_bootReady/);
+  assert.match(js05b,/async function checkLinked[\s\S]{0,120}!_bootReady/);
+  const port=js05b.slice(js05b.indexOf('async function portableCopy'));
+  assert.match(port,/classList\.remove\('booting'\)/);
+  assert.match(port,/#aiMsgs/);assert.match(port,/#syncBadge/);assert.match(port,/dialog\[open\]/);
+  assert.match(port,/Live Server/); // ruta real si file:// bloquea fetch
+});
+ok('A.1 bootImport verifica huella y finishBoot único',()=>{
+  const js11=read('js/11-fase-2-movil-y-arranque.js');
+  const imp=js11.slice(js11.indexOf('async function bootImportBackup'),js11.indexOf('async function bootUniSO'));
+  assert.match(imp,/parseSyncFile/);assert.match(imp,/hashOk/);assert.match(imp,/finishBoot\(\)/);
+  assert.match(js11,/function finishBoot[\s\S]*setBootReady\(\)/);
+  assert.match(js11,/bootWired/);
+});
+ok('A.1 SW no enmascara esenciales',()=>{
+  const sw=read('sw.js');
+  assert.match(sw,/Promise\.all\(SHELL\.filter\(u => !u\.startsWith\('\/\.\/icons\/'\)\)|Promise\.all\(SHELL\.filter/);
+  assert.doesNotMatch(sw,/allSettled\(SHELL\.map/);
+});
+console.log(`\n${n}/${n} pruebas Fase A + A.1 OK`);

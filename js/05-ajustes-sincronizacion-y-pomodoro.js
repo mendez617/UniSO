@@ -171,6 +171,7 @@ async function resolveSyncConflict(env,title){
   return 'cancel';
 }
 async function syncNow(manual,firstLink){
+  if(!_bootReady){_bootPendingSync=true;return} /* A.1: sync espera al arranque seguro */
   if(!linkedHandle){if(manual)v25Toast('Primero vincula un archivo de iCloud Drive o Google Drive.');return}
   if(_syncBusy)return;_syncBusy=true;
   try{
@@ -217,6 +218,7 @@ async function syncNow(manual,firstLink){
 async function writeLinked(){return syncNow(false)}
 async function readLinked(){return syncNow(true)}
 async function checkLinked(){
+  if(!_bootReady){_bootPendingSync=true;return} /* A.1 */
   const now=Date.now();
   if(now-_syncLastCheck<30000)return;_syncLastCheck=now;
   if(!linkedHandle||_syncBusy||_syncDlgOpen)return;
@@ -288,7 +290,8 @@ function importSyncFile(inp){
 }
 idbHandle('get').then(async h=>{
   if(h){linkedHandle=h;linkedName=h.name;renderSyncState();
-    if(await syncPermission(false))checkLinked();
+    if(!_bootReady)_bootPendingSync=true; /* A.1: se comprueba al terminar el boot */
+    else if(await syncPermission(false))checkLinked();
     else setSyncStatus('permiso',{pending:!!syncState.pending});
   }else renderSyncState();
 });
@@ -301,13 +304,27 @@ async function portableCopy(){
   try{
     db.meta.updatedAt=new Date().toISOString();rawSave();
     const clone=document.documentElement.cloneNode(true);
-    const v=clone.querySelector('#view');if(v)v.innerHTML='';
+    /* Fase A.1: clon limpio. Nada de estado visual/personal fuera del
+       estado exportado: sin booting, diálogos abiertos, mensajes del
+       asistente, toasts, estado de sync ni valores escritos en campos. */
+    const cb=clone.querySelector('body');if(cb)cb.classList.remove('booting');
+    ['#view','#aiMsgs','#resBody','#v22Toast','#saved','#syncInfo','#v25SettingsStatus',
+     '#mascotBubble','#mascotTip','#drawerSemesters','#gSearchResults','#palList',
+     '#backupHistory','#storageInfo','#integrityInfo','#focusHistory','#syncDlgBody',
+     '#dInboxCount','#dKbCount','#dProjCount','#v23BadgeInbox','#semBadge','#aiStatus']
+     .forEach(sel=>{const el=clone.querySelector(sel);if(el)el.innerHTML=''});
     clone.querySelectorAll('dialog[open]').forEach(d=>d.removeAttribute('open'));
-    const rb=clone.querySelector('#resBody');if(rb)rb.innerHTML='';
+    clone.querySelectorAll('.open').forEach(el=>el.classList.remove('open'));
+    const badge=clone.querySelector('#syncBadge');if(badge){badge.hidden=true;badge.textContent=''}
+    const bootTxt=clone.querySelector('#bootRecoveryText');if(bootTxt)bootTxt.textContent='Recuperando tus datos…';
+    const bootLbl=clone.querySelector('#bootImportLabel');if(bootLbl)bootLbl.hidden=true;
+    clone.querySelectorAll('input,textarea').forEach(el=>{el.removeAttribute('value');if(el.tagName==='TEXTAREA')el.textContent=''});
     clone.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]').forEach(el=>el.remove());
     const inline=async(el,attr,tag)=>{
       const href=el.getAttribute(attr);if(!href)return;
-      const res=await fetch(href,{cache:'no-store'});
+      let res;
+      try{res=await fetch(href,{cache:'no-store'})}
+      catch(e){throw new Error('El navegador bloqueó leer '+href+' desde file://. Flujo que sí funciona: abre UniSO desde Live Server en VS Code (o desde el archivo único) y toca «Guardar copia portátil» ahí.')}
       if(!res.ok)throw new Error('No se pudo leer '+href);
       const code=await res.text();
       const node=document.createElement(tag);node.textContent=code;el.replaceWith(node);
