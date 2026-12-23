@@ -254,3 +254,41 @@ dialog input,dialog select{width:100%}
 
 }
 
+
+/* Marca discreta de la versión en prueba: visible en toda la app sin bloquear controles. */
+body::after{
+  content:"BETA";
+  position:fixed;
+  left:50%;
+  bottom:max(10px,env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);
+  z-index:45;
+  padding:3px 8px;
+  border:1px solid color-mix(in srgb,var(--border-strong) 72%,transparent);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 62%,transparent);
+  color:var(--mut2);
+  box-shadow:0 4px 14px rgba(0,0,0,.10);
+  -webkit-backdrop-filter:blur(8px) saturate(1.15);
+  backdrop-filter:blur(8px) saturate(1.15);
+  font-family:var(--app-font);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:.16em;
+  text-indent:.16em;
+  opacity:.62;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+@media(max-width:760px){
+  body::after{
+    bottom:calc(var(--v23-nav-h,64px) + env(safe-area-inset-bottom,0px) + 8px);
+    padding:2px 7px;
+    font-size:9.5px;
+  }
+}
+@media print{
+  body::after{display:none!important}
+}
